@@ -1,0 +1,387 @@
+
+/* =========================================
+   MY LISTINGS
+========================================= */
+
+.my-listings-page {
+    width: min(100% - 40px, 1050px);
+    margin: 48px auto 70px;
+}
+
+.my-listings-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.my-listings-heading h1 {
+    margin: 8px 0;
+    font-family: var(--font-heading);
+    font-size: 36px;
+}
+
+.my-listings-heading p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.my-listings-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.my-listings-summary > div {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.my-listings-summary span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.my-listings-summary strong {
+    font-family: var(--font-heading);
+    font-size: 28px;
+}
+
+.my-listings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.my-listing-card {
+    display: flex;
+    gap: 22px;
+    padding: 20px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+}
+
+.my-listing-image {
+    width: 165px;
+    min-width: 165px;
+    height: 155px;
+    overflow: hidden;
+    border-radius: 11px;
+    background: var(--background);
+}
+
+.my-listing-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.my-listing-no-image {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+}
+
+.my-listing-no-image svg {
+    width: 32px;
+    height: 32px;
+}
+
+.my-listing-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.my-listing-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.my-listing-category {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.listing-status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-active {
+    background: #e7f7ed;
+    color: #168348;
+}
+
+.status-hidden {
+    background: #fff5df;
+    color: #936400;
+}
+
+.status-sold {
+    background: #eaf2fc;
+    color: var(--primary);
+}
+
+.status-archived {
+    background: #f0f1f3;
+    color: #667085;
+}
+
+.my-listing-content h2 {
+    margin: 12px 0 7px;
+    font-family: var(--font-heading);
+    font-size: 20px;
+}
+
+.my-listing-price {
+    color: var(--primary);
+    font-size: 17px;
+}
+
+.my-listing-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Listing actions */
+
+.my-listing-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.my-listing-actions form {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+}
+
+.my-listing-actions button,
+.my-listing-actions a {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 9px 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.my-listing-actions svg {
+    width: 16px;
+    height: 16px;
+}
+
+.listing-edit-button {
+    color: var(--primary);
+    background: var(--primary-soft);
+    border: 1px solid transparent;
+}
+
+.listing-edit-button:hover {
+    background: #dceaff;
+}
+
+.listing-archive-button {
+    color: #b42318;
+    background: #fff1f0;
+    border: 1px solid transparent;
+}
+
+.listing-archive-button:hover {
+    background: #ffe2df;
+}
+
+.my-listing-sold-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #168348;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.my-listing-sold-label svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Empty state */
+
+.my-listings-empty {
+    padding: 65px 25px;
+    text-align: center;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.my-listings-empty h2 {
+    font-family: var(--font-heading);
+}
+
+.my-listings-empty p {
+    max-width: 420px;
+    margin: 0 auto 22px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+/* Edit listing images */
+
+.edit-existing-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.edit-image-item {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    cursor: pointer;
+}
+
+.edit-image-item img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.edit-image-remove {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #b42318;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.edit-image-remove input {
+    accent-color: #d92d20;
+}
+
+.edit-listing-page .sell-form {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.edit-listing-page .sell-form-section {
+    margin-bottom: 24px;
+}
+
+.edit-listing-page .sell-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.sell-alert-error {
+    max-width: 850px;
+    margin: 0 auto 20px;
+    padding: 14px 16px;
+    border: 1px solid #fecdca;
+    border-radius: 10px;
+    background: #fff1f0;
+    color: #b42318;
+}
+
+#new-image-preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+#new-image-preview img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+}
+
+@media (max-width: 650px) {
+    .my-listings-page {
+        width: min(100% - 28px, 1050px);
+        margin: 28px auto 45px;
+    }
+
+    .my-listings-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .my-listings-heading h1 {
+        font-size: 30px;
+    }
+
+    .my-listings-summary {
+        gap: 9px;
+    }
+
+    .my-listings-summary > div {
+        padding: 13px;
+    }
+
+    .my-listings-summary span {
+        font-size: 11px;
+    }
+
+    .my-listings-summary strong {
+        font-size: 22px;
+    }
+
+    .my-listing-card {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .my-listing-image {
+        width: 100%;
+        height: 210px;
+    }
+
+    .edit-listing-page .sell-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .edit-listing-page .sell-form-actions > * {
+        width: 100%;
+        justify-content: center;
+    }
+}

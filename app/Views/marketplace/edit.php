@@ -186,8 +186,16 @@ $conditionLabels = [
                 <div class="edit-existing-images">
                     <?php foreach ($images as $image): ?>
                         <label class="edit-image-item">
+                            <?php
+                            $imagePath = $image['image_path'] ?? '';
+
+                            $imageUrl = preg_match('/^https?:\/\//i', $imagePath)
+                                ? $imagePath
+                                : $base . '/' . ltrim($imagePath, '/');
+                            ?>
+
                             <img
-                                src="<?= $base ?>/<?= $escape($image['image_path']) ?>"
+                                src="<?= $escape($imageUrl) ?>"
                                 alt="Product image"
                             >
 

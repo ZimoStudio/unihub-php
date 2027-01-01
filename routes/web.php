@@ -33,6 +33,7 @@ $profile = new ProfileController();
 $listing = new ListingController();
 $cart = new CartController();
 $wishlist = new WishlistController();
+$seller = new SellerController();
 
 
 // HOME — LANDING PAGE
@@ -221,6 +222,20 @@ if ($method === 'GET' && $path === '/') {
 
     $listing->archive();
 
+} elseif (
+    $method === 'POST' && 
+    $path === '/my-listings/unarchive'
+) {
+
+    $listing->unarchive();
+
+} elseif (
+    $method === 'POST' && 
+    $path === '/my-listings/delete'
+) {
+
+    $listing->delete();
+
 // CART
 } elseif (
     $method === 'GET' &&
@@ -252,6 +267,18 @@ if ($method === 'GET' && $path === '/') {
     preg_match('#^/wishlist/remove/([0-9a-fA-F-]{36})$#', $path, $matches)
 ) {
     $wishlist->remove($matches[1]);
+
+// SELLER PROFILE
+} elseif (
+    $method === 'GET' &&
+    preg_match(
+        '#^/seller/([0-9a-fA-F-]{36})$#',
+        $path,
+        $matches
+    )
+) {
+
+    $seller->show($matches[1]);
 
 // 404
 } else {

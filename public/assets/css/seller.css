@@ -1,0 +1,454 @@
+.seller-profile-link {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.seller-profile-link:hover {
+    background: #f7f9fc;
+}
+
+.seller-profile-arrow {
+    margin-left: auto;
+    color: #68717d;
+    display: flex;
+    align-items: center;
+    transition: transform 0.2s ease;
+}
+
+.seller-profile-link:hover .seller-profile-arrow {
+    transform: translateX(4px);
+}
+
+
+/* ========================================
+   SELLER PROFILE
+======================================== */
+
+.seller-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+}
+
+.seller-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 24px;
+    color: #68717d;
+    font-size: 14px;
+}
+
+.seller-breadcrumb a {
+    color: #006be6;
+    text-decoration: none;
+}
+
+.seller-breadcrumb i {
+    width: 15px;
+    height: 15px;
+}
+
+.seller-profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+    padding: 32px;
+    background: #fff;
+    border: 1px solid #e5e9f0;
+    border-radius: 18px;
+}
+
+.seller-profile-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    min-width: 0;
+}
+
+.seller-profile-avatar {
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #eaf3ff;
+    color: #006be6;
+    font-size: 40px;
+    font-weight: 700;
+}
+
+.seller-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.seller-profile-details {
+    min-width: 0;
+}
+
+.seller-profile-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.seller-profile-name h1 {
+    margin: 0;
+    color: #1e2125;
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.seller-verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #eaf3ff;
+    color: #006be6;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.seller-verified-badge i {
+    width: 15px;
+    height: 15px;
+}
+
+.seller-username {
+    margin: 5px 0 12px;
+    color: #68717d;
+    font-size: 14px;
+}
+
+.seller-university {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    color: #68717d;
+    font-size: 14px;
+}
+
+.seller-university i {
+    width: 17px;
+    height: 17px;
+    color: #006be6;
+}
+
+.seller-about {
+    max-width: 620px;
+    margin: 16px 0 0;
+    color: #505966;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.seller-about-empty {
+    color: #9299a3;
+    font-style: italic;
+}
+
+.seller-profile-stats {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-shrink: 0;
+}
+
+.seller-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.seller-stat strong {
+    color: #1e2125;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.seller-stat span {
+    color: #68717d;
+    font-size: 13px;
+}
+
+/* LISTINGS */
+
+.seller-listings-section {
+    margin-top: 42px;
+}
+
+.seller-listings-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.seller-listings-heading h2 {
+    margin: 0;
+    color: #1e2125;
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.seller-listings-heading p {
+    margin: 7px 0 0;
+    color: #68717d;
+    font-size: 14px;
+}
+
+.seller-listing-count {
+    color: #68717d;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.seller-product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.seller-product-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e5e9f0;
+    border-radius: 14px;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.seller-product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 28px rgba(30, 33, 37, 0.08);
+}
+
+.seller-product-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #f2f4f7;
+}
+
+.seller-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.seller-product-card:hover .seller-product-image img {
+    transform: scale(1.04);
+}
+
+.seller-product-type {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #fff;
+    color: #006be6;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.seller-product-content {
+    padding: 15px;
+}
+
+.seller-product-content h3 {
+    display: -webkit-box;
+    min-height: 42px;
+    margin: 0 0 8px;
+    overflow: hidden;
+    color: #1e2125;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.seller-product-category {
+    display: block;
+    margin-bottom: 10px;
+    color: #9299a3;
+    font-size: 12px;
+}
+
+.seller-product-price {
+    display: block;
+    color: #006be6;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.seller-product-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    color: #68717d;
+    font-size: 12px;
+}
+
+.seller-product-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.seller-product-meta i {
+    width: 13px;
+    height: 13px;
+}
+
+.seller-product-no-image {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #9299a3;
+    font-size: 12px;
+}
+
+.seller-product-no-image i {
+    width: 30px;
+    height: 30px;
+}
+
+/* EMPTY STATE */
+
+.seller-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 70px 20px;
+    border: 1px dashed #d9dee7;
+    border-radius: 16px;
+    background: #fff;
+    text-align: center;
+}
+
+.seller-empty-icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    background: #f0f5fc;
+    color: #006be6;
+}
+
+.seller-empty-icon i {
+    width: 28px;
+    height: 28px;
+}
+
+.seller-empty-state h3 {
+    margin: 0;
+    color: #1e2125;
+    font-size: 19px;
+}
+
+.seller-empty-state p {
+    margin: 9px 0 0;
+    color: #68717d;
+    font-size: 14px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    .seller-profile-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .seller-profile-stats {
+        padding-top: 20px;
+        border-top: 1px solid #e5e9f0;
+        width: 100%;
+    }
+
+    .seller-product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .seller-page {
+        padding: 20px 16px 48px;
+    }
+
+    .seller-profile-header {
+        padding: 22px;
+    }
+
+    .seller-profile-main {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .seller-profile-avatar {
+        width: 84px;
+        height: 84px;
+        font-size: 32px;
+    }
+
+    .seller-profile-name h1 {
+        font-size: 25px;
+    }
+
+    .seller-profile-stats {
+        gap: 35px;
+    }
+
+    .seller-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .seller-product-content {
+        padding: 12px;
+    }
+
+    .seller-product-price {
+        font-size: 17px;
+    }
+}
+
+@media (max-width: 380px) {
+    .seller-product-grid {
+        grid-template-columns: 1fr;
+    }
+}

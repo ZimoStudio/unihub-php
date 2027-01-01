@@ -348,7 +348,6 @@ final class ListingController
             'SELECT *
             FROM listings
             WHERE id = ? AND seller_id = ?
-            AND status != "archived"
             LIMIT 1'
         );
         $stmt->execute([$listingId, $userId]);
@@ -404,7 +403,6 @@ final class ListingController
             'SELECT *
             FROM listings
             WHERE id = ? AND seller_id = ?
-            AND status != "archived"
             LIMIT 1'
         );
         $stmt->execute([$listingId, $userId]);
@@ -724,6 +722,164 @@ final class ListingController
         } else {
             $_SESSION['flash_error'] =
                 'Listing tidak dijumpai atau tidak boleh diarkibkan.';
+        }
+
+        header('Location: /unihub-php/my-listings');
+        exit;
+    }
+
+    public function unarchive(): void
+    {
+        verify_csrf();
+
+        $userId = $this->requireAuth();
+        $listingId = trim((string) ($_POST['listing_id'] ?? ''));
+
+        if (!preg_match(
+            '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i',
+            $listingId
+        )) {
+            $_SESSION['flash_error'] = 'Listing tidak sah.';
+            header('Location: /unihub-php/my-listings');
+            exit;
+        }
+
+        $stmt = $this->db->prepare(
+            'UPDATE listings
+            SET status = "active"
+            WHERE id = ?
+            AND seller_id = ?
+            AND status = "archived"'
+        );
+
+        $stmt->execute([$listingId, $userId]);
+
+        if ($stmt->rowCount() > 0) {
+            $_SESSION['flash_success'] = 'Listing berjaya dipulihkan.';
+        } else {
+            $_SESSION['flash_error'] =
+                'Listing tidak dijumpai atau tidak boleh dipulihkan.';
+        }
+
+        header('Location: /unihub-php/my-listings');
+        exit;
+    }
+
+    public function delete(): void
+    {
+        verify_csrf();
+
+        $userId = $this->requireAuth();
+        $listingId = trim((string) ($_POST['listing_id'] ?? ''));
+
+        if (!preg_match(
+            '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i',
+            $listingId
+        )) {
+            $_SESSION['flash_error'] = 'Listing tidak sah.';
+            header('Location: /unihub-php/my-listings');
+            exit;
+        }
+
+        $deletedFiles = [];
+
+        try {
+            $this->db->beginTransaction();
+
+            // Pastikan listing milik seller yang sedang login
+            // dan sudah diarkibkan.
+            $stmt = $this->db->prepare(
+                'SELECT id
+                FROM listings
+                WHERE id = ?
+                AND seller_id = ?
+                AND status = "archived"
+                LIMIT 1
+                FOR UPDATE'
+            );
+
+            $stmt->execute([$listingId, $userId]);
+
+            if (!$stmt->fetch(PDO::FETCH_ASSOC)) {
+                $this->db->rollBack();
+
+                $_SESSION['flash_error'] =
+                    'Hanya listing archived milik anda boleh dipadam.';
+
+                header('Location: /unihub-php/my-listings');
+                exit;
+            }
+
+            // Ambil laluan gambar untuk dipadam selepas transaksi.
+            $imageStmt = $this->db->prepare(
+                'SELECT image_path
+                FROM listing_images
+                WHERE listing_id = ?'
+            );
+
+            $imageStmt->execute([$listingId]);
+
+            $images = $imageStmt->fetchAll(PDO::FETCH_COLUMN);
+
+            // Padam rekod gambar.
+            $deleteImages = $this->db->prepare(
+                'DELETE FROM listing_images
+                WHERE listing_id = ?'
+            );
+
+            $deleteImages->execute([$listingId]);
+
+            // Padam listing dengan semakan ownership sekali lagi.
+            $deleteListing = $this->db->prepare(
+                'DELETE FROM listings
+                WHERE id = ?
+                AND seller_id = ?
+                AND status = "archived"'
+            );
+
+            $deleteListing->execute([$listingId, $userId]);
+
+            if ($deleteListing->rowCount() !== 1) {
+                throw new RuntimeException('Listing gagal dipadam.');
+            }
+
+            $this->db->commit();
+
+            // Padam fail gambar selepas database berjaya dikemas kini.
+            foreach ($images as $imagePath) {
+                $imagePath = (string) $imagePath;
+
+                // Hanya padam gambar tempatan dalam folder uploads/listings.
+                if (
+                    str_starts_with($imagePath, 'assets/uploads/listings/') &&
+                    !str_contains($imagePath, '..')
+                ) {
+                    $fullPath = BASE_PATH . '/public/' . $imagePath;
+
+                    if (is_file($fullPath)) {
+                        $deletedFiles[] = $fullPath;
+                    }
+                }
+            }
+
+            foreach ($deletedFiles as $filePath) {
+                if (!unlink($filePath)) {
+                    error_log('Unable to delete listing image: ' . $filePath);
+                }
+            }
+
+            $_SESSION['flash_success'] =
+                'Listing dan gambar berkaitan berjaya dipadam.';
+
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            error_log('Listing deletion failed: ' . $e->getMessage());
+
+            $_SESSION['flash_error'] =
+                'Listing tidak berjaya dipadam. Sila cuba lagi.';
         }
 
         header('Location: /unihub-php/my-listings');

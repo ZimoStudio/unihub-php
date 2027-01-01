@@ -295,9 +295,12 @@ $formatPrice = static function ($price): string {
                 <div class="product-detail-divider"></div>
 
 
+                
                 <!-- SELLER -->
-                <div class="product-detail-seller">
-
+                <a
+                    href="<?= e($base) ?>/seller/<?= e($seller['id'] ?? '') ?>"
+                    class="product-detail-seller seller-profile-link"
+                >
                     <div class="product-seller-avatar">
 
                         <?php if (!empty($seller['avatar_url'])): ?>
@@ -337,7 +340,11 @@ $formatPrice = static function ($price): string {
 
                     </div>
 
-                </div>
+                    <div class="seller-profile-arrow">
+                        <i data-lucide="chevron-right"></i>
+                    </div>
+                </a>
+
 
 
                 <?php if (!$isAuthenticated): ?>
