@@ -1,0 +1,42 @@
+.checkout-address-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.checkout-address-field > label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.delivery-address-select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid #dce2ea;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+}
+
+.delivery-address-preview {
+    padding: 13px;
+    border: 1px solid #e5e9f0;
+    border-radius: 9px;
+    background: #f8faff;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.delivery-address-details p {
+    margin: 4px 0 0;
+    color: #68717d;
+}
+
+.checkout-address-field a {
+    color: #006be6;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}

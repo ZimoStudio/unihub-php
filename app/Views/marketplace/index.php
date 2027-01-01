@@ -173,7 +173,6 @@ $buildUrl = static function (array $changes = []) use (
             </button>
         </form>
 
-
         <?php if ($error): ?>
             <div class="marketplace-alert">
                 <i data-lucide="alert-circle"></i>

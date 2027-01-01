@@ -32,8 +32,10 @@ $auth = new AuthController($authService, $emailService);
 $profile = new ProfileController();
 $listing = new ListingController();
 $cart = new CartController();
+$checkout = new CheckoutController();
 $wishlist = new WishlistController();
 $seller = new SellerController();
+$address = new AddressController();
 
 
 // HOME — LANDING PAGE
@@ -255,6 +257,22 @@ if ($method === 'GET' && $path === '/') {
 
     $cart->remove($matches[1]);
 
+
+} elseif (
+    $method === 'POST' &&
+    $path === '/checkout'
+) {
+
+    $checkout->index();
+
+} elseif (
+    $method === 'POST' &&
+    $path === '/checkout/submit'
+) {
+
+    $checkout->submit();
+
+
 } elseif (
     $method === 'GET' && 
     $path === '/wishlist'
@@ -279,6 +297,31 @@ if ($method === 'GET' && $path === '/') {
 ) {
 
     $seller->show($matches[1]);
+
+// ADDRESSES
+} elseif (
+    $method === 'GET' &&
+    $path === '/addresses'
+) {
+    $address->index();
+
+} elseif (
+    $method === 'POST' &&
+    $path === '/addresses'
+) {
+    $address->store();
+
+} elseif (
+    $method === 'POST' &&
+    preg_match('#^/addresses/update/([0-9]+)$#', $path, $matches)
+) {
+    $address->update($matches[1]);
+
+} elseif (
+    $method === 'POST' &&
+    preg_match('#^/addresses/delete/([0-9]+)$#', $path, $matches)
+) {
+    $address->delete($matches[1]);
 
 // 404
 } else {

@@ -249,15 +249,27 @@ foreach ($groups as $group) {
                             <strong id="cart-total">RM 0.00</strong>
                         </div>
 
-                        <button
-                            type="button"
-                            class="cart-checkout-btn"
-                            id="cart-checkout-btn"
-                            disabled
+                        
+                        <form
+                            method="POST"
+                            action="<?= $base ?>/checkout"
+                            id="cart-checkout-form"
                         >
-                            Continue
-                            <i data-lucide="arrow-right"></i>
-                        </button>
+                            <?= csrf_field() ?>
+
+                            <div id="checkout-selected-inputs"></div>
+
+                            <button
+                                type="submit"
+                                class="cart-checkout-btn"
+                                id="cart-checkout-btn"
+                                disabled
+                            >
+                                Continue
+                                <i data-lucide="arrow-right"></i>
+                            </button>
+                        </form>
+
 
                         <p class="cart-summary-note">
                             Select products to continue. COD availability
@@ -385,14 +397,30 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    checkoutButton.addEventListener('click', function () {
+    const checkoutForm = document.getElementById('cart-checkout-form');
+    const selectedInputs = document.getElementById('checkout-selected-inputs');
+
+    checkoutForm.addEventListener('submit', function (event) {
         const selectedIds = itemCheckboxes
             .filter((checkbox) => checkbox.checked)
             .map((checkbox) => checkbox.value);
 
-        if (selectedIds.length === 0) return;
+        if (selectedIds.length === 0) {
+            event.preventDefault();
+            return;
+        }
 
-        alert('Cart selection is ready. Checkout will be implemented in the next step.');
+        selectedInputs.innerHTML = '';
+
+        selectedIds.forEach((id) => {
+            const input = document.createElement('input');
+
+            input.type = 'hidden';
+            input.name = 'listing_ids[]';
+            input.value = id;
+
+            selectedInputs.appendChild(input);
+        });
     });
 
     updateCart();
