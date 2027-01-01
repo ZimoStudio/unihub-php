@@ -31,6 +31,8 @@ $product = new ProductController($supabase);
 $auth = new AuthController($authService, $emailService);
 $profile = new ProfileController();
 $listing = new ListingController();
+$cart = new CartController();
+$wishlist = new WishlistController();
 
 
 // HOME — LANDING PAGE
@@ -218,6 +220,38 @@ if ($method === 'GET' && $path === '/') {
 ) {
 
     $listing->archive();
+
+// CART
+} elseif (
+    $method === 'GET' &&
+    $path === '/cart'
+) {
+
+    $cart->index();
+
+} elseif (
+    $method === 'POST' &&
+    preg_match(
+        '#^/cart/remove/([0-9a-fA-F-]{36})$#',
+        $path,
+        $matches
+    )
+) {
+
+    $cart->remove($matches[1]);
+
+} elseif (
+    $method === 'GET' && 
+    $path === '/wishlist'
+) {
+
+    $wishlist->index();
+
+} elseif (
+    $method === 'POST' &&
+    preg_match('#^/wishlist/remove/([0-9a-fA-F-]{36})$#', $path, $matches)
+) {
+    $wishlist->remove($matches[1]);
 
 // 404
 } else {

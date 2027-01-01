@@ -30,7 +30,8 @@ unset(
 $conditionLabels = [
     'new' => 'New',
     'like_new' => 'Like new',
-    'used' => 'Used',
+    'good' => 'Good',
+    'fair' => 'Fair',
 ];
 
 $images = [];
@@ -51,6 +52,14 @@ foreach ([
 }
 
 $images = array_values(array_unique($images));
+
+$images = array_map(static function (string $image) use ($base): string {
+    if (preg_match('/^https?:\/\//i', $image)) {
+        return $image;
+    }
+
+    return rtrim($base, '/') . '/' . ltrim($image, '/');
+}, $images);
 
 $availableStock = max(
     0,

@@ -44,6 +44,16 @@ $base = '/unihub-php';
 
         <div class="header-actions">
             <?php if ($isAuthenticated): ?>
+                <a href="<?= $base ?>/cart" class="header-account">
+                    <i data-lucide="shopping-cart"></i>
+                    Cart
+                </a>
+
+                <a href="<?= $base ?>/wishlist" class="header-account">
+                    <i data-lucide="heart"></i>
+                    Wishlist
+                </a>
+                
                 <a href="<?= $base ?>/account" class="header-account">
                     <i data-lucide="user-round"></i>
                     Account
