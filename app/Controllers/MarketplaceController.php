@@ -1,219 +1,149 @@
 
 <?php
 
-class MarketplaceController
+final class MarketplaceController
 {
-    private SupabaseClient $supabase;
+    private PDO $db;
 
     private int $pageSize = 20;
 
-    public function __construct(SupabaseClient $supabase)
+    public function __construct()
     {
-        $this->supabase = $supabase;
-    }
-
-    private function accessToken(): ?string
-    {
-        $token = $_SESSION['access_token'] ?? null;
-
-        return is_string($token) && $token !== ''
-            ? $token
-            : null;
-    }
-
-    private function queryString(array $params): string
-    {
-        return http_build_query(
-            $params,
-            '',
-            '&',
-            PHP_QUERY_RFC3986
-        );
-    }
-
-    private function responseData(array $response): array
-    {
-        if (!$response['ok']) {
-            $message = 'Supabase request failed.';
-
-            if (is_array($response['data'])) {
-                $message = $response['data']['message']
-                    ?? $response['data']['msg']
-                    ?? $response['data']['error_description']
-                    ?? $message;
-            }
-
-            throw new RuntimeException($message);
-        }
-
-        return is_array($response['data'])
-            ? $response['data']
-            : [];
+        $this->db = Database::connection();
     }
 
     private function safeSearch(string $keyword): string
     {
-        return trim(
-            preg_replace('/[%_,()*]/', ' ', $keyword) ?? ''
-        );
+        return trim($keyword);
     }
 
-    private function loadCategories(?string $token): array
+    private function loadCategories(): array
     {
-        $response = $this->supabase->rest(
-            'GET',
-            'categories?' . $this->queryString([
-                'select' => 'id,name,icon',
-                'order' => 'id.asc',
-            ]),
-            null,
-            $token
+        $stmt = $this->db->query(
+            'SELECT id, name
+             FROM categories
+             WHERE is_active = 1
+             ORDER BY sort_order ASC, name ASC'
         );
 
-        return $this->responseData($response);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     private function loadProducts(
-        ?string $token,
         string $keyword,
         array $filters,
         int $page
     ): array {
-        $params = [
-            'select' => 'id,title,price,images,thumbnail_images,condition,location,created_at,seller_id,listing_type,stock_quantity,reserved_quantity,category_id',
-            'status' => 'eq.active',
-            'deleted_at' => 'is.null',
-            'order' => $filters['sort'] === 'price_asc'
-                ? 'price.asc,id.asc'
-                : (
-                    $filters['sort'] === 'price_desc'
-                        ? 'price.desc,id.asc'
-                        : 'created_at.desc,id.asc'
-                ),
-            'limit' => $this->pageSize + 1,
-            'offset' => ($page - 1) * $this->pageSize,
-        ];
+        $where = ["l.status = 'active'"];
+        $params = [];
 
         if ($keyword !== '') {
-            $params['title'] = 'ilike.*' . $this->safeSearch($keyword) . '*';
+            $where[] = 'l.title LIKE ?';
+            $params[] = '%' . $keyword . '%';
         }
 
         if ($filters['category'] !== '') {
-            $params['category_id'] = 'eq.' . (int) $filters['category'];
+            $where[] = 'l.category_id = ?';
+            $params[] = $filters['category'];
         }
 
         if ($filters['condition'] !== '') {
-            $params['condition'] = 'eq.' . $filters['condition'];
+            $where[] = 'l.condition_type = ?';
+            $params[] = $filters['condition'];
         }
 
-        $hasMinPrice = $filters['min_price'] !== '';
-        $hasMaxPrice = $filters['max_price'] !== '';
-
-        if ($hasMinPrice && $hasMaxPrice) {
-            $params['and'] = sprintf(
-                '(price.gte.%s,price.lte.%s)',
-                (float) $filters['min_price'],
-                (float) $filters['max_price']
-            );
-        } elseif ($hasMinPrice) {
-            $params['price'] = 'gte.' . (float) $filters['min_price'];
-        } elseif ($hasMaxPrice) {
-            $params['price'] = 'lte.' . (float) $filters['max_price'];
+        if ($filters['min_price'] !== '') {
+            $where[] = 'l.price >= ?';
+            $params[] = (float) $filters['min_price'];
         }
 
-        $response = $this->supabase->rest(
-            'GET',
-            'listings?' . $this->queryString($params),
-            null,
-            $token
-        );
+        if ($filters['max_price'] !== '') {
+            $where[] = 'l.price <= ?';
+            $params[] = (float) $filters['max_price'];
+        }
 
-        $rows = $this->responseData($response);
+        $whereSql = implode(' AND ', $where);
+
+        $orderBy = match ($filters['sort']) {
+            'price_asc' => 'l.price ASC, l.created_at DESC',
+            'price_desc' => 'l.price DESC, l.created_at DESC',
+            default => 'l.created_at DESC',
+        };
+
+        // Ambil satu rekod tambahan untuk menentukan pagination.
+        $offset = ($page - 1) * $this->pageSize;
+
+        $sql = "
+            SELECT
+                l.id,
+                l.title,
+                l.price,
+                l.listing_type,
+                l.condition_type AS `condition`,
+                l.location,
+                l.created_at,
+                l.seller_id,
+                l.stock_quantity,
+                l.reserved_quantity,
+                l.category_id,
+
+                p.full_name AS seller_name,
+                p.avatar_url AS seller_avatar,
+                p.is_student_verified AS seller_verified,
+                p.university AS seller_university,
+
+                (
+                    SELECT li.image_path
+                    FROM listing_images li
+                    WHERE li.listing_id = l.id
+                    ORDER BY li.sort_order ASC, li.id ASC
+                    LIMIT 1
+                ) AS cover_image
+
+            FROM listings l
+
+            INNER JOIN profiles p
+                ON p.user_id = l.seller_id
+
+            INNER JOIN users u
+                ON u.id = l.seller_id
+
+            WHERE {$whereSql}
+                AND u.status = 'active'
+
+            ORDER BY {$orderBy}
+            LIMIT " . ($this->pageSize + 1) . "
+            OFFSET {$offset}
+        ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $hasMore = count($rows) > $this->pageSize;
-
         $products = array_slice($rows, 0, $this->pageSize);
 
-        // Load seller profiles only for authenticated users.
-        if ($token && count($products) > 0) {
-            $sellerIds = array_values(array_unique(
-                array_column($products, 'seller_id')
-            ));
+        foreach ($products as &$product) {
+            $product['images'] = !empty($product['cover_image'])
+                ? [$product['cover_image']]
+                : [];
 
-            if (count($sellerIds) > 0) {
-                $profileParams = [
-                    'select' => 'id,full_name,avatar_url,is_student_verified,university',
-                    'id' => 'in.(' . implode(',', $sellerIds) . ')',
-                ];
+            $product['thumbnail_images'] = $product['images'];
 
-                $profileResponse = $this->supabase->rest(
-                    'GET',
-                    'profiles?' . $this->queryString($profileParams),
-                    null,
-                    $token
-                );
+            $product['seller'] = [
+                'full_name' => $product['seller_name'] ?? 'UniHub Seller',
+                'avatar_url' => $product['seller_avatar'] ?? null,
+                'is_student_verified' => (bool) ($product['seller_verified'] ?? false),
+                'university' => $product['seller_university'] ?? null,
+            ];
 
-                if ($profileResponse['ok']) {
-                    $profiles = $profileResponse['data'] ?? [];
-
-                    $profileMap = [];
-
-                    foreach ($profiles as $profile) {
-                        $profileMap[$profile['id']] = $profile;
-                    }
-
-                    foreach ($products as &$product) {
-                        $product['seller'] =
-                            $profileMap[$product['seller_id']] ?? null;
-                    }
-
-                    unset($product);
-                }
-            }
+            // Rating belum disediakan dalam schema MySQL Marketplace.
+            $product['product_rating_average'] = 0;
+            $product['product_review_count'] = 0;
         }
 
-        // Load product rating summaries through the existing RPC.
-        if (count($products) > 0) {
-            $listingIds = array_column($products, 'id');
-
-            $ratingResponse = $this->supabase->rpc(
-                'get_product_rating_summaries',
-                [
-                    'p_listing_ids' => $listingIds,
-                ],
-                $token
-            );
-
-            if ($ratingResponse['ok']) {
-                $ratingMap = [];
-
-                foreach (($ratingResponse['data'] ?? []) as $rating) {
-                    $ratingMap[$rating['listing_id']] = [
-                        'average' => (float) ($rating['average_rating'] ?? 0),
-                        'count' => (int) ($rating['review_count'] ?? 0),
-                    ];
-                }
-
-                foreach ($products as &$product) {
-                    $rating = $ratingMap[$product['id']] ?? null;
-
-                    $product['product_rating_average'] =
-                        $rating['average'] ?? 0;
-
-                    $product['product_review_count'] =
-                        $rating['count'] ?? 0;
-                }
-
-                unset($product);
-            } else {
-                foreach ($products as &$product) {
-                    $product['product_rating_average'] = 0;
-                    $product['product_review_count'] = 0;
-                }
-
-                unset($product);
-            }
-        }
+        unset($product);
 
         return [
             'items' => $products,
@@ -221,90 +151,72 @@ class MarketplaceController
         ];
     }
 
-    private function loadSellers(
-        string $keyword,
-        ?string $token
-    ): array {
-        if (!$token) {
-            return [];
-        }
-
-        $keyword = $this->safeSearch($keyword);
-
+    private function loadSellers(string $keyword): array
+    {
         if ($keyword === '') {
             return [];
         }
 
-        $fields = 'id,full_name,avatar_url,is_student_verified,university,shop_name,shop_avatar_url,shop_location';
+        $stmt = $this->db->prepare(
+            "SELECT
+                p.user_id AS id,
+                p.full_name,
+                p.username,
+                p.avatar_url,
+                p.is_student_verified,
+                p.university,
 
-        $nameResponse = $this->supabase->rest(
-            'GET',
-            'profiles?' . $this->queryString([
-                'select' => $fields,
-                'full_name' => 'ilike.*' . $keyword . '*',
-                'limit' => 30,
-            ]),
-            null,
-            $token
+                COUNT(l.id) AS active_listing_count
+
+             FROM profiles p
+
+             INNER JOIN users u
+                ON u.id = p.user_id
+
+             INNER JOIN listings l
+                ON l.seller_id = p.user_id
+                AND l.status = 'active'
+
+             WHERE u.status = 'active'
+                AND (
+                    p.full_name LIKE ?
+                    OR p.username LIKE ?
+                )
+
+             GROUP BY
+                p.user_id,
+                p.full_name,
+                p.username,
+                p.avatar_url,
+                p.is_student_verified,
+                p.university
+
+             ORDER BY active_listing_count DESC, p.full_name ASC
+             LIMIT 30"
         );
 
-        $shopResponse = $this->supabase->rest(
-            'GET',
-            'profiles?' . $this->queryString([
-                'select' => $fields,
-                'shop_name' => 'ilike.*' . $keyword . '*',
-                'limit' => 30,
-            ]),
-            null,
-            $token
-        );
+        $search = '%' . $keyword . '%';
+        $stmt->execute([$search, $search]);
 
-        $nameResults = $this->responseData($nameResponse);
-        $shopResults = $this->responseData($shopResponse);
+        $sellers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $unique = [];
-
-        foreach (array_merge($nameResults, $shopResults) as $seller) {
-            $unique[$seller['id']] = $seller;
+        foreach ($sellers as &$seller) {
+            // Field ini digunakan sebagai fallback oleh view sedia ada.
+            $seller['shop_name'] = null;
+            $seller['shop_avatar_url'] = null;
+            $seller['shop_location'] = null;
         }
 
-        $sellers = array_values($unique);
+        unset($seller);
 
-        if (count($sellers) === 0) {
-            return [];
-        }
-
-        $sellerIds = array_column($sellers, 'id');
-
-        $listingResponse = $this->supabase->rest(
-            'GET',
-            'listings?' . $this->queryString([
-                'select' => 'seller_id',
-                'seller_id' => 'in.(' . implode(',', $sellerIds) . ')',
-                'status' => 'eq.active',
-                'deleted_at' => 'is.null',
-            ]),
-            null,
-            $token
-        );
-
-        $activeListings = $this->responseData($listingResponse);
-
-        $activeSellerIds = [];
-
-        foreach ($activeListings as $listing) {
-            $activeSellerIds[$listing['seller_id']] = true;
-        }
-
-        return array_values(array_filter(
-            $sellers,
-            fn ($seller) => isset($activeSellerIds[$seller['id']])
-        ));
+        return $sellers;
     }
 
     public function index(): void
     {
-        $token = $this->accessToken();
+        $userId = $_SESSION['auth']['user']['id'] ?? null;
+
+        $isAuthenticated = is_string($userId) && $userId !== '';
 
         $type = $_GET['type'] ?? 'products';
 
@@ -313,19 +225,19 @@ class MarketplaceController
         }
 
         $keyword = is_string($_GET['q'] ?? null)
-        ? trim($_GET['q'])
-        : '';
+            ? $this->safeSearch($_GET['q'])
+            : '';
 
         $minPrice = $_GET['min_price'] ?? '';
         $maxPrice = $_GET['max_price'] ?? '';
 
         $filters = [
             'category' => is_string($_GET['category'] ?? null)
-                ? $_GET['category']
+                ? trim($_GET['category'])
                 : '',
 
             'condition' => is_string($_GET['condition'] ?? null)
-                ? $_GET['condition']
+                ? trim($_GET['condition'])
                 : '',
 
             'min_price' => is_numeric($minPrice) && (float) $minPrice >= 0
@@ -351,7 +263,7 @@ class MarketplaceController
 
         if (!in_array(
             $filters['condition'],
-            ['', 'new', 'like_new', 'used'],
+            ['', 'new', 'like_new', 'good', 'fair'],
             true
         )) {
             $filters['condition'] = '';
@@ -367,11 +279,10 @@ class MarketplaceController
         $error = null;
 
         try {
-            $categories = $this->loadCategories($token);
+            $categories = $this->loadCategories();
 
             if ($type === 'products') {
                 $result = $this->loadProducts(
-                    $token,
                     $keyword,
                     $filters,
                     $page
@@ -380,11 +291,13 @@ class MarketplaceController
                 $products = $result['items'];
                 $hasMore = $result['hasMore'];
             } else {
-                $sellers = $this->loadSellers($keyword, $token);
+                if ($isAuthenticated) {
+                    $sellers = $this->loadSellers($keyword);
+                }
             }
         } catch (Throwable $exception) {
             error_log(
-                'Marketplace error: ' . $exception->getMessage()
+                'Marketplace MySQL error: ' . $exception->getMessage()
             );
 
             $error = 'Unable to load marketplace data. Please try again.';
@@ -401,7 +314,7 @@ class MarketplaceController
             'sellers' => $sellers,
             'categories' => $categories,
             'hasMore' => $hasMore,
-            'isAuthenticated' => (bool) $token,
+            'isAuthenticated' => $isAuthenticated,
             'error' => $error,
         ]);
     }

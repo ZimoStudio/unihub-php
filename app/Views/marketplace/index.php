@@ -36,7 +36,8 @@ $isAuthenticated = $isAuthenticated ?? false;
 $conditionLabels = [
     'new' => 'New',
     'like_new' => 'Like new',
-    'used' => 'Used',
+    'good' => 'Good',
+    'fair' => 'Fair',
 ];
 
 $activeFilters =
@@ -236,7 +237,7 @@ $buildUrl = static function (array $changes = []) use (
                                     <input
                                         type="radio"
                                         name="category"
-                                        value="<?= (int) $category['id'] ?>"
+                                        value="<?= e($category['id']) ?>"
                                         <?= (string) ($filters['category'] ?? '') === (string) $category['id']
                                             ? 'checked'
                                             : '' ?>

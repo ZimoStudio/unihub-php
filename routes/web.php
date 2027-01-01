@@ -20,13 +20,13 @@ $method = strtoupper(
     $_SERVER['REQUEST_METHOD'] ?? 'GET'
 );
 
-$supabase = new SupabaseClient();
-
 $authService = new MySqlAuthService();
 $emailService = new EmailService();
 
+$supabase = new SupabaseClient();
+
 $home = new HomeController();
-$marketplace = new MarketplaceController($supabase);
+$marketplace = new MarketplaceController();
 $product = new ProductController($supabase);
 $auth = new AuthController($authService, $emailService);
 $profile = new ProfileController();
