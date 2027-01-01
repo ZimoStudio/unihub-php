@@ -64,6 +64,11 @@ $base = '/unihub-php';
                     My Listings
                 </a>
 
+                <a href="<?= $base ?>/orders"
+                    class="<?= ($currentPage ?? '') === 'orders' ? 'active' : '' ?>">
+                    My Orders
+                </a>
+
                 <a href="<?= $base ?>/sell" class="button button-header">
                     Sell Item
                 </a>

@@ -60,3 +60,5 @@ require_once BASE_PATH . '/app/Controllers/WishlistController.php';
 require_once BASE_PATH . '/app/Controllers/SellerController.php';
 require_once BASE_PATH . '/app/Controllers/CheckoutController.php';
 require_once BASE_PATH . '/app/Controllers/AddressController.php';
+require_once BASE_PATH . '/app/Controllers/BuyerOrderController.php';
+require_once BASE_PATH . '/app/Controllers/SellerOrderController.php';

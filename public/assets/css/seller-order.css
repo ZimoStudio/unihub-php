@@ -1,0 +1,61 @@
+
+/* ========================================
+   SELLER ORDER ACTIONS
+======================================== */
+
+.seller-order-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 22px;
+    border-top: 1px solid var(--line, #e5e9f0);
+    background: #fff;
+}
+
+.seller-order-actions form {
+    margin: 0;
+}
+
+.seller-order-actions button {
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.seller-order-reject {
+    color: #d13b3b;
+    background: #fff;
+    border-color: #f0cccc !important;
+}
+
+.seller-order-reject:hover {
+    background: #fff0f0;
+}
+
+.seller-order-accept {
+    color: #fff;
+    background: var(--blue, #006be6);
+}
+
+.seller-order-accept:hover {
+    background: #0059c4;
+}
+
+@media (max-width: 640px) {
+    .seller-order-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 14px 15px;
+    }
+
+    .seller-order-actions button {
+        width: 100%;
+        padding: 0 10px;
+    }
+}

@@ -36,6 +36,8 @@ $checkout = new CheckoutController();
 $wishlist = new WishlistController();
 $seller = new SellerController();
 $address = new AddressController();
+$buyerOrders = new BuyerOrderController();
+$sellerOrders = new SellerOrderController();
 
 
 // HOME — LANDING PAGE
@@ -322,6 +324,48 @@ if ($method === 'GET' && $path === '/') {
     preg_match('#^/addresses/delete/([0-9]+)$#', $path, $matches)
 ) {
     $address->delete($matches[1]);
+
+// BUYER ORDERS
+} elseif (
+    $method === 'GET' &&
+    $path === '/orders'
+) {
+
+    $buyerOrders->index();
+
+// SELLER ORDERS
+} elseif (
+    $method === 'GET' &&
+    $path === '/seller-orders'
+) {
+
+    $sellerOrders->index();
+
+} elseif (
+    $method === 'POST' &&
+    preg_match(
+        '#^/seller-orders/([0-9a-fA-F-]{36})/respond$#',
+        $path,
+        $matches
+    )
+) {
+
+    $sellerOrders->respond($matches[1]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // 404
 } else {
