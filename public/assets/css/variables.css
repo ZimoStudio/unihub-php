@@ -1,0 +1,24 @@
+:root {
+    --primary: #006be6;
+    --primary-dark: #0050b3;
+    --primary-soft: #eaf2fc;
+
+    --accent: #f2d43d;
+    --accent-soft: #fff9d9;
+
+    --background: #f7f9fc;
+    --surface: #ffffff;
+
+    --text: #1e2125;
+    --muted: #667085;
+    --border: #e5e9f0;
+
+    --font-heading: "Bricolage Grotesque", sans-serif;
+    --font-body: "Instrument Sans", sans-serif;
+
+    --container-width: 1280px;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+}

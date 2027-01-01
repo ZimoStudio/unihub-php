@@ -1,0 +1,230 @@
+
+<?php
+
+$base = '/unihub-php';
+
+$path = parse_url(
+    $_SERVER['REQUEST_URI'] ?? '/',
+    PHP_URL_PATH
+) ?: '/';
+
+$path = preg_replace(
+    '#^' . preg_quote($base, '#') . '#',
+    '',
+    $path
+);
+
+$path = rtrim($path, '/') ?: '/';
+
+$method = strtoupper(
+    $_SERVER['REQUEST_METHOD'] ?? 'GET'
+);
+
+$supabase = new SupabaseClient();
+
+$authService = new MySqlAuthService();
+$emailService = new EmailService();
+
+$home = new HomeController();
+$marketplace = new MarketplaceController($supabase);
+$product = new ProductController($supabase);
+$auth = new AuthController($authService, $emailService);
+$profile = new ProfileController();
+$listing = new ListingController();
+
+
+// HOME — LANDING PAGE
+if ($method === 'GET' && $path === '/') {
+
+    $home->index();
+
+
+// MARKETPLACE
+} elseif ($method === 'GET' && $path === '/marketplace') {
+
+    $marketplace->index();
+
+
+// AUTH — LOGIN
+} elseif ($method === 'GET' && $path === '/login') {
+
+    $auth->loginForm();
+
+} elseif ($method === 'POST' && $path === '/login') {
+
+    $auth->login();
+
+
+// AUTH — REGISTER
+} elseif ($method === 'GET' && $path === '/register') {
+
+    $auth->registerForm();
+
+} elseif ($method === 'POST' && $path === '/register') {
+
+    $auth->register();
+
+
+// AUTH — EMAIL VERIFICATION
+} elseif ($method === 'GET' && $path === '/verify-email') {
+
+    $auth->verifyEmailForm();
+
+} elseif ($method === 'POST' && $path === '/verify-email') {
+
+    $auth->verifyEmail();
+
+} elseif (
+    $method === 'POST' &&
+    $path === '/verify-email/resend'
+) {
+
+    $auth->resendVerification();
+
+
+// AUTH — LOGOUT
+} elseif ($method === 'POST' && $path === '/logout') {
+
+    $auth->logout();
+
+
+// PRODUCT — CART / FAVOURITE ACTIONS
+} elseif (
+    $method === 'POST' &&
+    preg_match(
+        '#^/listing/([0-9a-fA-F-]{36})/(cart|favorite)$#',
+        $path,
+        $matches
+    )
+) {
+    $product->saveAction($matches[1]);
+
+
+// PRODUCT — DETAILS
+} elseif (
+    $method === 'GET' &&
+    preg_match(
+        '#^/listing/([0-9a-fA-F-]{36})$#',
+        $path,
+        $matches
+    )
+) {
+    $product->show($matches[1]);
+
+
+
+// AUTH — FORGOT PASSWORD
+} elseif (
+    $method === 'GET' &&
+    $path === '/forgot-password'
+) {
+
+    $auth->forgotPasswordForm();
+
+} elseif (
+    $method === 'POST' &&
+    $path === '/forgot-password'
+) {
+
+    $auth->requestPasswordReset();
+
+
+// AUTH — VERIFY RESET OTP
+} elseif (
+    $method === 'GET' &&
+    $path === '/verify-reset-otp'
+) {
+
+    $auth->verifyResetOtpForm();
+
+} elseif (
+    $method === 'POST' &&
+    $path === '/verify-reset-otp'
+) {
+
+    $auth->verifyResetOtp();
+
+
+// AUTH — RESET PASSWORD
+} elseif (
+    $method === 'GET' &&
+    $path === '/reset-password'
+) {
+
+    $auth->resetPasswordForm();
+
+} elseif (
+    $method === 'POST' &&
+    $path === '/reset-password'
+) {
+
+    $auth->resetPassword();
+
+// ACCOUNT
+} elseif (
+    $method === 'GET' && 
+    $path === '/account'
+) {
+    
+    $profile->index();
+
+} elseif (
+    $method === 'POST' && 
+    $path === '/account/update'
+) {
+
+    $profile->update();
+
+// SELL ITEM
+} elseif (
+    $method === 'GET' && 
+    $path === '/sell'
+) {
+
+    $listing->create();
+
+} elseif (
+    $method === 'POST' && 
+    $path === '/sell'
+) {
+
+    $listing->store();
+
+// MY LISTINGS
+} elseif (
+    $method === 'GET' && 
+    $path === '/my-listings'
+) {
+
+    $listing->index();
+
+} elseif (
+    $method === 'GET' && 
+    $path === '/my-listings/edit'
+) {
+
+    $listing->edit();
+
+} elseif (
+    $method === 'POST' && 
+    $path === '/my-listings/update'
+) {
+
+    $listing->update();
+
+} elseif (
+    $method === 'POST' && 
+    $path === '/my-listings/archive'
+) {
+
+    $listing->archive();
+
+// 404
+} else {
+
+    http_response_code(404);
+
+    view('errors/404', [
+        'pageTitle' => 'Halaman tidak dijumpai',
+    ]);
+}

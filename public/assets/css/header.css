@@ -1,0 +1,72 @@
+.site-header {
+    position: relative;
+    z-index: 10;
+    height: 82px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.header-container {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+}
+
+.brand {
+    color: var(--text);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+}
+
+.brand span {
+    color: var(--primary);
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    margin-inline: auto;
+}
+
+.main-nav a,
+.header-login {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 160ms ease;
+}
+
+.main-nav a:hover,
+.main-nav a.active,
+.header-login:hover {
+    color: var(--primary);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.header-actions form {
+    margin: 0;
+}
+
+.header-account {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.header-account svg {
+    width: 17px;
+    height: 17px;
+}

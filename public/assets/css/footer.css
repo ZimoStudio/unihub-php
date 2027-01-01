@@ -1,0 +1,22 @@
+.site-footer {
+    background: white;
+    border-top: 1px solid var(--border);
+}
+
+.footer-container {
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.footer-brand {
+    font-size: 27px;
+}
+
+.footer-container p,
+.footer-copy {
+    color: var(--muted);
+    font-size: 13px;
+}
