@@ -1,3 +1,4 @@
+
 <?php
 
 define('BASE_PATH', dirname(__DIR__));
@@ -49,6 +50,9 @@ require_once BASE_PATH . '/app/Services/Database.php';
 require_once BASE_PATH . '/app/Services/MySqlAuthService.php';
 require_once BASE_PATH . '/app/Services/EmailService.php';
 require_once BASE_PATH . '/app/Services/NotificationService.php';
+
+// Seller rating service
+require_once BASE_PATH . '/app/Services/SellerRatingService.php';
 
 require_once BASE_PATH . '/app/Controllers/HomeController.php';
 require_once BASE_PATH . '/app/Controllers/MarketplaceController.php';
