@@ -329,6 +329,81 @@
 
 
 /* =========================================
+   BUYER - ORDER REVIEW ACTION
+========================================= */
+
+.order-review-action {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 18px 20px;
+    border: 1px solid #e5e9f0;
+    border-radius: 14px;
+    background: #f9fbff;
+}
+
+.order-review-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 10px;
+    background: #006be6;
+    color: #ffffff;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.order-review-button:hover {
+    background: #0057bd;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.order-review-button i {
+    width: 17px;
+    height: 17px;
+}
+
+.order-reviewed-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    background: #e9f8ef;
+    color: #16834a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.order-reviewed-label i {
+    width: 17px;
+    height: 17px;
+}
+
+@media (max-width: 600px) {
+    .order-review-action {
+        justify-content: stretch;
+        padding: 15px;
+    }
+
+    .order-review-button {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
    RESPONSIVE
 ========================================= */
 
