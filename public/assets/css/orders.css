@@ -1,0 +1,33 @@
+.order-review-action {
+    margin-top: 12px;
+}
+
+.order-review-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: #fff8d9;
+    color: #8b6b00;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.order-review-button i,
+.order-reviewed-label i {
+    width: 15px;
+    height: 15px;
+}
+
+.order-reviewed-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #16834a;
+    font-size: 12px;
+    font-weight: 700;
+}

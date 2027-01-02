@@ -190,6 +190,33 @@ $statusClasses = [
                             Order #<?= htmlspecialchars(substr($order['id'], 0, 8)) ?>
                         </small>
                     </div>
+
+                    <?php if ($order['status'] === 'completed'): ?>
+
+                        <div class="order-review-action">
+
+                            <?php if (!empty($order['review_id'])): ?>
+
+                                <span class="order-reviewed-label">
+                                    <i data-lucide="check-circle"></i>
+                                    Reviewed
+                                </span>
+
+                            <?php else: ?>
+
+                                <a
+                                    href="<?= $base ?>/orders/<?= htmlspecialchars($order['id']) ?>/review"
+                                    class="order-review-button"
+                                >
+                                    <i data-lucide="star"></i>
+                                    Write a Review
+                                </a>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                    <?php endif; ?>
                 </article>
             <?php endforeach; ?>
         </div>

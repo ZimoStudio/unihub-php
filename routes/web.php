@@ -38,6 +38,7 @@ $seller = new SellerController();
 $address = new AddressController();
 $buyerOrders = new BuyerOrderController();
 $sellerOrders = new SellerOrderController();
+$sellerReview = new SellerReviewController();
 
 
 // HOME — LANDING PAGE
@@ -339,6 +340,30 @@ if ($method === 'GET' && $path === '/') {
     preg_match('#^/addresses/delete/([0-9]+)$#', $path, $matches)
 ) {
     $address->delete($matches[1]);
+
+// SELLER REVIEWS
+} elseif (
+    $method === 'GET' &&
+    preg_match(
+        '#^/orders/([0-9a-fA-F-]{36})/review$#',
+        $path,
+        $matches
+    )
+) {
+
+    $sellerReview->create($matches[1]);
+
+} elseif (
+    $method === 'POST' &&
+    preg_match(
+        '#^/orders/([0-9a-fA-F-]{36})/review$#',
+        $path,
+        $matches
+    )
+) {
+
+    $sellerReview->store($matches[1]);
+
 
 // BUYER ORDERS
 } elseif (
