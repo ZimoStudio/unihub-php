@@ -1,22 +1,125 @@
+
+/* ========================================
+   UNIHUB FOOTER
+======================================== */
+
 .site-footer {
-    background: white;
-    border-top: 1px solid var(--border);
+    margin-top: 80px;
+    background: #101d30;
+    color: #fff;
 }
 
-.footer-container {
-    min-height: 100px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
+.footer-main {
+    width: min(100% - 64px, 1320px);
+    margin: 0 auto;
+    padding: 65px 0 55px;
+    display: grid;
+    grid-template-columns: 1.5fr 0.8fr 0.9fr 1.2fr;
+    gap: 65px;
+}
+
+.footer-brand-column {
+    max-width: 330px;
 }
 
 .footer-brand {
-    font-size: 27px;
+    display: inline-flex;
+    margin-bottom: 22px;
+    color: #fff;
+    font-size: 35px;
 }
 
-.footer-container p,
-.footer-copy {
-    color: var(--muted);
+.footer-brand span {
+    color: #f2d43d;
+}
+
+.footer-brand-column > p {
+    max-width: 310px;
+    margin: 0;
+    color: #aeb9c9;
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.footer-community {
+    display: block;
+    margin-top: 24px;
+    color: #f2d43d;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.footer-link-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.footer-link-column h3 {
+    margin: 4px 0 9px;
+    color: #fff;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.footer-link-column > a {
+    color: #aeb9c9;
     font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 160ms ease;
+}
+
+.footer-link-column > a:hover {
+    color: #f2d43d;
+}
+
+.footer-link-column > p {
+    max-width: 250px;
+    margin: 0;
+    color: #aeb9c9;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.footer-campus-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+    padding: 9px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 7px;
+    color: #dce5f1;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.footer-campus-tag svg {
+    width: 15px;
+    height: 15px;
+    color: #f2d43d;
+}
+
+.footer-bottom {
+    width: min(100% - 64px, 1320px);
+    min-height: 68px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.footer-bottom > span {
+    color: #8e9caf;
+    font-size: 12px;
+}
+
+.footer-bottom-note {
+    color: #f2d43d !important;
+    font-weight: 600;
 }

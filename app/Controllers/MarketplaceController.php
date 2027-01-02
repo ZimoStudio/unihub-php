@@ -47,6 +47,11 @@ final class MarketplaceController
             $params[] = $filters['category'];
         }
 
+        if ($filters['listing_type'] !== '') {
+            $where[] = 'l.listing_type = ?';
+            $params[] = $filters['listing_type'];
+        }
+
         if ($filters['condition'] !== '') {
             $where[] = 'l.condition_type = ?';
             $params[] = $filters['condition'];
@@ -150,40 +155,48 @@ final class MarketplaceController
             'hasMore' => $hasMore,
         ];
     }
-
-    private function loadSellers(string $keyword): array
+    
+    private function loadSellers(string $keyword = ''): array
     {
-        if ($keyword === '') {
-            return [];
-        }
-
-        $stmt = $this->db->prepare(
-            "SELECT
+        $sql = "
+            SELECT
                 p.user_id AS id,
                 p.full_name,
                 p.username,
                 p.avatar_url,
                 p.is_student_verified,
                 p.university,
-
                 COUNT(l.id) AS active_listing_count
 
-             FROM profiles p
+            FROM profiles p
 
-             INNER JOIN users u
+            INNER JOIN users u
                 ON u.id = p.user_id
 
-             INNER JOIN listings l
+            INNER JOIN listings l
                 ON l.seller_id = p.user_id
                 AND l.status = 'active'
 
-             WHERE u.status = 'active'
+            WHERE u.status = 'active'
+        ";
+
+        $params = [];
+
+        if ($keyword !== '') {
+            $sql .= "
                 AND (
                     p.full_name LIKE ?
                     OR p.username LIKE ?
                 )
+            ";
 
-             GROUP BY
+            $search = '%' . $keyword . '%';
+            $params[] = $search;
+            $params[] = $search;
+        }
+
+        $sql .= "
+            GROUP BY
                 p.user_id,
                 p.full_name,
                 p.username,
@@ -191,17 +204,19 @@ final class MarketplaceController
                 p.is_student_verified,
                 p.university
 
-             ORDER BY active_listing_count DESC, p.full_name ASC
-             LIMIT 30"
-        );
+            ORDER BY
+                active_listing_count DESC,
+                p.full_name ASC
 
-        $search = '%' . $keyword . '%';
-        $stmt->execute([$search, $search]);
+            LIMIT 50
+        ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
 
         $sellers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         foreach ($sellers as &$seller) {
-            // Field ini digunakan sebagai fallback oleh view sedia ada.
             $seller['shop_name'] = null;
             $seller['shop_avatar_url'] = null;
             $seller['shop_location'] = null;
@@ -239,6 +254,10 @@ final class MarketplaceController
             'condition' => is_string($_GET['condition'] ?? null)
                 ? trim($_GET['condition'])
                 : '',
+            
+            'listing_type' => is_string($_GET['listing_type'] ?? null)
+                ? trim($_GET['listing_type'])
+                : '',
 
             'min_price' => is_numeric($minPrice) && (float) $minPrice >= 0
                 ? (string) (float) $minPrice
@@ -269,6 +288,14 @@ final class MarketplaceController
             $filters['condition'] = '';
         }
 
+        if (!in_array(
+            $filters['listing_type'],
+            ['', 'used', 'stock'],
+            true
+        )) {
+            $filters['listing_type'] = '';
+        }
+
         $page = max(1, (int) ($_GET['page'] ?? 1));
 
         $products = [];
@@ -291,9 +318,7 @@ final class MarketplaceController
                 $products = $result['items'];
                 $hasMore = $result['hasMore'];
             } else {
-                if ($isAuthenticated) {
-                    $sellers = $this->loadSellers($keyword);
-                }
+                $sellers = $this->loadSellers($keyword);
             }
         } catch (Throwable $exception) {
             error_log(

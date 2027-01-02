@@ -17,6 +17,7 @@ $filters = $filters ?? [];
 
 $filters = array_merge([
     'category' => '',
+    'listing_type' => '',
     'condition' => '',
     'min_price' => '',
     'max_price' => '',
@@ -42,6 +43,7 @@ $conditionLabels = [
 
 $activeFilters =
     $filters['category'] !== '' ||
+    $filters['listing_type'] !== '' ||
     $filters['condition'] !== '' ||
     $filters['min_price'] !== '' ||
     $filters['max_price'] !== '' ||
@@ -76,6 +78,7 @@ $buildUrl = static function (array $changes = []) use (
         'type' => $type,
         'q' => $query,
         'category' => $filters['category'],
+        'listing_type' => $filters['listing_type'],
         'condition' => $filters['condition'],
         'min_price' => $filters['min_price'],
         'max_price' => $filters['max_price'],
@@ -246,6 +249,45 @@ $buildUrl = static function (array $changes = []) use (
                             <?php endforeach; ?>
                         </div>
 
+                        <div class="filter-group">
+                            <h3>Listing type</h3>
+
+                            <label class="filter-option">
+                                <input
+                                    type="radio"
+                                    name="listing_type"
+                                    value=""
+                                    <?= ($filters['listing_type'] ?? '') === ''
+                                        ? 'checked'
+                                        : '' ?>
+                                >
+                                <span>All types</span>
+                            </label>
+
+                            <label class="filter-option">
+                                <input
+                                    type="radio"
+                                    name="listing_type"
+                                    value="used"
+                                    <?= ($filters['listing_type'] ?? '') === 'used'
+                                        ? 'checked'
+                                        : '' ?>
+                                >
+                                <span>Used</span>
+                            </label>
+
+                            <label class="filter-option">
+                                <input
+                                    type="radio"
+                                    name="listing_type"
+                                    value="stock"
+                                    <?= ($filters['listing_type'] ?? '') === 'stock'
+                                        ? 'checked'
+                                        : '' ?>
+                                >
+                                <span>Stock</span>
+                            </label>
+                        </div>
 
                         <div class="filter-group">
                             <h3>Condition</h3>
@@ -357,6 +399,12 @@ $buildUrl = static function (array $changes = []) use (
                                 type="hidden"
                                 name="max_price"
                                 value="<?= e($filters['max_price'] ?? '') ?>"
+                            >
+                            
+                            <input
+                                type="hidden"
+                                name="listing_type"
+                                value="<?= e($filters['listing_type'] ?? '') ?>"
                             >
 
                             <select name="sort" onchange="this.form.submit()">
@@ -563,63 +611,50 @@ $buildUrl = static function (array $changes = []) use (
 
         <?php else: ?>
 
+            
             <!-- SELLER RESULTS -->
             <section class="seller-search-results">
 
                 <div class="results-toolbar">
                     <div>
-                        <h2>Explore sellers</h2>
+                        <h2>
+                            <?= $query !== ''
+                                ? 'Search results for sellers'
+                                : 'Discover campus sellers' ?>
+                        </h2>
+
                         <p>
-                            Find shops and students in your campus community.
+                            Find students and shops in your campus community.
                         </p>
                     </div>
                 </div>
 
-
-                <?php if (!$isAuthenticated): ?>
-
-                    <div class="marketplace-empty">
-                        <div class="empty-icon">
-                            <i data-lucide="lock"></i>
-                        </div>
-
-                        <h3>Log in to discover sellers</h3>
-
-                        <p>
-                            Sign in to search student profiles and campus shops.
-                        </p>
-
-                        <a href="<?= e($base) ?>/login">
-                            Log in to UniHub
-                        </a>
-                    </div>
-
-                <?php elseif ($query === ''): ?>
+                <?php if (empty($sellers)): ?>
 
                     <div class="marketplace-empty">
+
                         <div class="empty-icon">
                             <i data-lucide="store"></i>
                         </div>
 
-                        <h3>Find your next favourite shop</h3>
+                        <h3>
+                            <?= $query !== ''
+                                ? 'No sellers found'
+                                : 'No sellers available yet' ?>
+                        </h3>
 
                         <p>
-                            Enter a seller name or shop name in the search bar.
+                            <?= $query !== ''
+                                ? 'Try another seller name or username.'
+                                : 'Check back later to discover campus sellers.' ?>
                         </p>
-                    </div>
 
-                <?php elseif (empty($sellers)): ?>
+                        <?php if ($query !== ''): ?>
+                            <a href="<?= e($base) ?>/marketplace?type=sellers">
+                                Clear search
+                            </a>
+                        <?php endif; ?>
 
-                    <div class="marketplace-empty">
-                        <div class="empty-icon">
-                            <i data-lucide="store"></i>
-                        </div>
-
-                        <h3>No sellers found</h3>
-
-                        <p>
-                            Try another keyword to discover more sellers.
-                        </p>
                     </div>
 
                 <?php else: ?>
@@ -627,62 +662,79 @@ $buildUrl = static function (array $changes = []) use (
                     <div class="seller-search-grid">
 
                         <?php foreach ($sellers as $seller): ?>
-                            <?php
-                            $shopName = $seller['shop_name']
-                                ?: ($seller['full_name'] ?? 'UniHub Seller');
 
-                            $avatar = $seller['shop_avatar_url']
-                                ?: ($seller['avatar_url'] ?? null);
+                            <?php
+                            $sellerName = $seller['full_name']
+                                ?: ($seller['username'] ?: 'UniHub Seller');
+
+                            $avatar = $seller['avatar_url'] ?? null;
                             ?>
 
-                            <article class="seller-search-card">
+                            <a
+                                href="<?= e($base) ?>/seller/<?= e($seller['id']) ?>"
+                                class="seller-search-card seller-search-card-link"
+                            >
 
                                 <?php if ($avatar): ?>
+
                                     <img
                                         src="<?= e($avatar) ?>"
-                                        alt="<?= e($shopName) ?>"
+                                        alt="<?= e($sellerName) ?>"
                                         loading="lazy"
                                     >
-                                <?php else: ?>
-                                    <div class="seller-search-avatar">
-                                        <?= e(strtoupper(substr($shopName, 0, 1))) ?>
-                                    </div>
-                                <?php endif; ?>
 
+                                <?php else: ?>
+
+                                    <div class="seller-search-avatar">
+                                        <?= e(strtoupper(substr($sellerName, 0, 1))) ?>
+                                    </div>
+
+                                <?php endif; ?>
 
                                 <div class="seller-search-info">
 
                                     <div class="seller-search-name">
-                                        <strong><?= e($shopName) ?></strong>
+
+                                        <strong>
+                                            <?= e($sellerName) ?>
+                                        </strong>
 
                                         <?php if (!empty($seller['is_student_verified'])): ?>
-                                            <i data-lucide="badge-check"></i>
+                                            <i
+                                                data-lucide="badge-check"
+                                                title="Verified student"
+                                            ></i>
                                         <?php endif; ?>
+
                                     </div>
 
-                                    <p>
-                                        <?= e(
-                                            $seller['shop_name'] && $seller['full_name']
-                                                ? $seller['full_name']
-                                                : ($seller['university'] ?? 'UniHub Seller')
-                                        ) ?>
-                                    </p>
+                                    <?php if (!empty($seller['username'])): ?>
+                                        <p>
+                                            @<?= e($seller['username']) ?>
+                                        </p>
+                                    <?php endif; ?>
 
-                                    <?php if (!empty($seller['shop_location'])): ?>
+                                    <span class="seller-search-listing-count">
+                                        <i data-lucide="package"></i>
+
+                                        <?= (int) $seller['active_listing_count'] ?>
+                                        active listings
+                                    </span>
+
+                                    <?php if (!empty($seller['university'])): ?>
                                         <span>
-                                            <i data-lucide="map-pin"></i>
-                                            <?= e($seller['shop_location']) ?>
+                                            <?= e($seller['university']) ?>
                                         </span>
                                     <?php endif; ?>
 
                                 </div>
 
-                                <i
-                                    data-lucide="chevron-right"
-                                    class="seller-card-arrow"
-                                ></i>
+                                <span class="seller-card-view">
+                                    View profile
+                                    <i data-lucide="arrow-up-right"></i>
+                                </span>
 
-                            </article>
+                            </a>
 
                         <?php endforeach; ?>
 
