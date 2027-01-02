@@ -1,0 +1,23 @@
+.shop-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.shop-heading-actions .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+@media (max-width: 640px) {
+    .shop-heading-actions {
+        width: 100%;
+    }
+
+    .shop-heading-actions .button {
+        flex: 1;
+    }
+}

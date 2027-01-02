@@ -300,6 +300,21 @@ if ($method === 'GET' && $path === '/') {
 
     $seller->show($matches[1]);
 
+// SHOP INFORMATION
+} elseif (
+    $method === 'GET' &&
+    $path === '/shop/edit'
+) {
+
+    $seller->edit();
+
+} elseif (
+    $method === 'POST' &&
+    $path === '/shop/update'
+) {
+
+    $seller->update();
+
 // ADDRESSES
 } elseif (
     $method === 'GET' &&
@@ -352,6 +367,9 @@ if ($method === 'GET' && $path === '/') {
 
     $sellerOrders->respond($matches[1]);
 
+
+
+    
 
 
 
