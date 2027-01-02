@@ -8,12 +8,20 @@ final class NotificationService
 
     private function uuid(): string
     {
-        return sprintf('%s-%s-%s-%s-%s',
-            bin2hex(random_bytes(4)),
-            bin2hex(random_bytes(2)),
-            bin2hex(random_bytes(2)),
-            bin2hex(random_bytes(2)),
-            bin2hex(random_bytes(6))
+        $data = random_bytes(16);
+
+        $data[6] = chr((ord($data[6]) & 0x0f) | 0x40);
+        $data[8] = chr((ord($data[8]) & 0x3f) | 0x80);
+
+        $hex = bin2hex($data);
+
+        return sprintf(
+            '%s-%s-%s-%s-%s',
+            substr($hex, 0, 8),
+            substr($hex, 8, 4),
+            substr($hex, 12, 4),
+            substr($hex, 16, 4),
+            substr($hex, 20, 12)
         );
     }
 
@@ -26,51 +34,101 @@ final class NotificationService
         ?string $actionUrl = null,
         ?string $relatedId = null
     ): void {
+        if ($userId === '') {
+            throw new InvalidArgumentException(
+                'Notification recipient is required.'
+            );
+        }
+
         $stmt = $this->db->prepare("
-            INSERT INTO notifications
-                (id, user_id, actor_id, type, title, message, action_url, related_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO notifications (
+                id,
+                user_id,
+                actor_id,
+                type,
+                title,
+                message,
+                action_url,
+                related_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ");
+
         $stmt->execute([
-            $this->uuid(), $userId, $actorId, $type,
+            $this->uuid(),
+            $userId,
+            $actorId,
+            mb_substr($type, 0, 60),
             mb_substr($title, 0, 160),
             mb_substr($message, 0, 500),
-            $actionUrl, $relatedId
+            $actionUrl !== null
+                ? mb_substr($actionUrl, 0, 500)
+                : null,
+            $relatedId,
         ]);
     }
 
-    public function latest(string $userId, int $limit = 30): array
-    {
+    public function latest(
+        string $userId,
+        int $limit = 30
+    ): array {
         $limit = max(1, min(100, $limit));
+
         $stmt = $this->db->prepare("
-            SELECT id, actor_id, type, title, message, action_url,
-                   related_id, is_read, created_at
+            SELECT
+                id,
+                actor_id,
+                type,
+                title,
+                message,
+                action_url,
+                related_id,
+                is_read,
+                read_at,
+                created_at
             FROM notifications
             WHERE user_id = ?
-            ORDER BY created_at DESC
+            ORDER BY created_at DESC, id DESC
             LIMIT {$limit}
         ");
+
         $stmt->execute([$userId]);
+
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function unreadCount(string $userId): int
     {
-        $stmt = $this->db->prepare(
-            "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0"
-        );
+        $stmt = $this->db->prepare("
+            SELECT COUNT(*)
+            FROM notifications
+            WHERE user_id = ?
+            AND is_read = 0
+        ");
+
         $stmt->execute([$userId]);
+
         return (int) $stmt->fetchColumn();
     }
 
-    public function markRead(string $userId, string $notificationId): bool
-    {
+    public function markRead(
+        string $userId,
+        string $notificationId
+    ): bool {
         $stmt = $this->db->prepare("
             UPDATE notifications
-            SET is_read = 1, read_at = COALESCE(read_at, NOW())
-            WHERE id = ? AND user_id = ?
+            SET
+                is_read = 1,
+                read_at = COALESCE(read_at, NOW())
+            WHERE id = ?
+            AND user_id = ?
+            AND is_read = 0
         ");
-        $stmt->execute([$notificationId, $userId]);
+
+        $stmt->execute([
+            $notificationId,
+            $userId,
+        ]);
+
         return $stmt->rowCount() > 0;
     }
 
@@ -78,9 +136,13 @@ final class NotificationService
     {
         $stmt = $this->db->prepare("
             UPDATE notifications
-            SET is_read = 1, read_at = COALESCE(read_at, NOW())
-            WHERE user_id = ? AND is_read = 0
+            SET
+                is_read = 1,
+                read_at = COALESCE(read_at, NOW())
+            WHERE user_id = ?
+            AND is_read = 0
         ");
+
         $stmt->execute([$userId]);
     }
 }

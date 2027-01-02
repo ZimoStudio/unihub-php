@@ -116,7 +116,7 @@ unset(
                 </details>
 
                 <!-- ACCOUNT -->
-                <details class="header-dropdown profile-dropdown" <?= $isAccountPage ? 'open' : '' ?>>
+                <details class="header-dropdown profile-dropdown">
                     <summary class="profile-trigger">
 
                         <span class="profile-trigger-icon">

@@ -40,6 +40,7 @@ $buyerOrders = new BuyerOrderController();
 $sellerOrders = new SellerOrderController();
 $sellerReview = new SellerReviewController();
 $support = new SupportController();
+$notification = new NotificationController();
 
 
 // HOME — LANDING PAGE
@@ -428,6 +429,33 @@ if ($method === 'GET' && $path === '/') {
 ) {
 
     $sellerOrders->handover($matches[1]);
+
+// NOTIFICATIONS
+
+} elseif (
+    $method === 'GET' &&
+    $path === '/notifications'
+) {
+
+    $notification->index();
+
+} elseif (
+    $method === 'POST' &&
+    preg_match(
+        '#^/notifications/([0-9a-fA-F-]{36})/read$#',
+        $path,
+        $matches
+    )
+) {
+
+    $notification->markRead($matches[1]);
+
+} elseif (
+    $method === 'POST' &&
+    $path === '/notifications/read-all'
+) {
+
+    $notification->markAllRead();
 
 
 // HELP & SUPPORT
