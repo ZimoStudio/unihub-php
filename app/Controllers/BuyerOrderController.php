@@ -52,6 +52,7 @@ class BuyerOrderController
                 array_fill(0, count($orderIds), '?')
             );
 
+            // GET ORDER ITEMS AND PRODUCT IMAGES
             $itemStmt = $this->db->prepare("
                 SELECT
                     oi.*,
@@ -82,9 +83,38 @@ class BuyerOrderController
                 $itemsByOrder[$item['order_id']][] = $item;
             }
 
+            // GET COD ORDER PROOFS
+            $proofStmt = $this->db->prepare("
+                SELECT
+                    id,
+                    order_id,
+                    uploaded_by,
+                    proof_type,
+                    image_path,
+                    description,
+                    created_at
+                FROM cod_order_proofs
+                WHERE order_id IN ($placeholders)
+                ORDER BY created_at ASC
+            ");
+
+            $proofStmt->execute($orderIds);
+
+            $proofs = $proofStmt->fetchAll(PDO::FETCH_ASSOC);
+
+            $proofsByOrder = [];
+
+            foreach ($proofs as $proof) {
+                $proofsByOrder[$proof['order_id']][] = $proof;
+            }
+
+            // ATTACH ITEMS AND PROOFS TO EACH ORDER
             foreach ($orders as &$order) {
                 $order['items'] =
                     $itemsByOrder[$order['id']] ?? [];
+
+                $order['proofs'] =
+                    $proofsByOrder[$order['id']] ?? [];
             }
 
             unset($order);
@@ -94,7 +124,6 @@ class BuyerOrderController
             'orders' => $orders,
         ]);
     }
-
 
     public function cancel(string $orderId): void
     {
@@ -118,10 +147,13 @@ class BuyerOrderController
             ");
 
             $stmt->execute([$orderId, $buyerId]);
+
             $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$order || $order['status'] !== 'pending') {
-                throw new RuntimeException('Pesanan ini tidak boleh dibatalkan.');
+                throw new RuntimeException(
+                    'Pesanan ini tidak boleh dibatalkan.'
+                );
             }
 
             $itemsStmt = $this->db->prepare("
@@ -151,20 +183,28 @@ class BuyerOrderController
                 ]);
 
                 if ($release->rowCount() !== 1) {
-                    throw new RuntimeException('Gagal melepaskan stok produk.');
+                    throw new RuntimeException(
+                        'Gagal melepaskan stok produk.'
+                    );
                 }
             }
 
             $update = $this->db->prepare("
                 UPDATE cod_orders
-                SET status = 'cancelled', cancelled_at = NOW()
-                WHERE id = ? AND buyer_id = ? AND status = 'pending'
+                SET
+                    status = 'cancelled',
+                    cancelled_at = NOW()
+                WHERE id = ?
+                AND buyer_id = ?
+                AND status = 'pending'
             ");
 
             $update->execute([$orderId, $buyerId]);
 
             if ($update->rowCount() !== 1) {
-                throw new RuntimeException('Pesanan gagal dibatalkan.');
+                throw new RuntimeException(
+                    'Pesanan gagal dibatalkan.'
+                );
             }
 
             $log = $this->db->prepare("
@@ -181,14 +221,18 @@ class BuyerOrderController
 
             $this->db->commit();
 
-            $_SESSION['flash_success'] = 'Pesanan berjaya dibatalkan.';
+            $_SESSION['flash_success'] =
+                'Pesanan berjaya dibatalkan.';
 
         } catch (Throwable $e) {
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
 
-            error_log('Buyer COD cancellation: ' . $e->getMessage());
+            error_log(
+                'Buyer COD cancellation: ' . $e->getMessage()
+            );
+
             $_SESSION['flash_error'] = $e->getMessage();
         }
 
@@ -213,17 +257,22 @@ class BuyerOrderController
             $stmt = $this->db->prepare("
                 SELECT id, status
                 FROM cod_orders
-                WHERE id = ? AND buyer_id = ?
+                WHERE id = ?
+                AND buyer_id = ?
                 FOR UPDATE
             ");
 
             $stmt->execute([$orderId, $buyerId]);
+
             $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$order || $order['status'] !== 'needs_review') {
-                throw new RuntimeException('Pesanan belum sedia untuk disahkan.');
+                throw new RuntimeException(
+                    'Pesanan belum sedia untuk disahkan.'
+                );
             }
 
+            // ENSURE SELLER HANDOVER PROOF EXISTS
             $proofStmt = $this->db->prepare("
                 SELECT id
                 FROM cod_order_proofs
@@ -235,21 +284,31 @@ class BuyerOrderController
             $proofStmt->execute([$orderId]);
 
             if (!$proofStmt->fetch()) {
-                throw new RuntimeException('Bukti serahan seller tidak dijumpai.');
+                throw new RuntimeException(
+                    'Bukti serahan seller tidak dijumpai.'
+                );
             }
 
+            // COMPLETE ORDER
             $update = $this->db->prepare("
                 UPDATE cod_orders
-                SET status = 'completed', completed_at = NOW()
-                WHERE id = ? AND buyer_id = ? AND status = 'needs_review'
+                SET
+                    status = 'completed',
+                    completed_at = NOW()
+                WHERE id = ?
+                AND buyer_id = ?
+                AND status = 'needs_review'
             ");
 
             $update->execute([$orderId, $buyerId]);
 
             if ($update->rowCount() !== 1) {
-                throw new RuntimeException('Pesanan gagal disahkan.');
+                throw new RuntimeException(
+                    'Pesanan gagal disahkan.'
+                );
             }
 
+            // RECORD STATUS CHANGE
             $log = $this->db->prepare("
                 INSERT INTO cod_order_status_logs
                     (order_id, actor_id, old_status, new_status, note)
@@ -264,19 +323,22 @@ class BuyerOrderController
 
             $this->db->commit();
 
-            $_SESSION['flash_success'] = 'Penerimaan pesanan berjaya disahkan.';
+            $_SESSION['flash_success'] =
+                'Penerimaan pesanan berjaya disahkan.';
 
         } catch (Throwable $e) {
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
 
-            error_log('Buyer COD confirmation: ' . $e->getMessage());
+            error_log(
+                'Buyer COD confirmation: ' . $e->getMessage()
+            );
+
             $_SESSION['flash_error'] = $e->getMessage();
         }
 
         header('Location: /unihub-php/orders');
         exit;
     }
-
 }
