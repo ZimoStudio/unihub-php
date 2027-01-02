@@ -1,4 +1,8 @@
 
+/* =========================================
+   BUYER ORDER ACTIONS
+========================================= */
+
 .buyer-order-actions {
     display: flex;
     justify-content: flex-end;
@@ -8,6 +12,125 @@
 .buyer-order-actions form {
     margin: 0;
 }
+
+
+/* =========================================
+   SELLER - COMPLETE ORDER HANDOVER
+========================================= */
+
+.cod-proof-section {
+    margin-top: 22px;
+    padding: 24px;
+    border: 1px solid #d8e8fb;
+    border-radius: 16px;
+    background: #f2f8ff;
+}
+
+.cod-proof-section h3 {
+    margin: 0 0 8px;
+    color: #1e2125;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.cod-proof-section > p {
+    margin: 0 0 20px;
+    color: #68717d;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.cod-proof-section form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+}
+
+.cod-proof-section label {
+    margin-top: 6px;
+    color: #1e2125;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cod-proof-section input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px dashed #a9c9ed;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #68717d;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.cod-proof-section input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 7px;
+    background: #e8f2ff;
+    color: #006be6;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cod-proof-section input[type="text"] {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid #e5e9f0;
+    border-radius: 9px;
+    outline: none;
+    background: #ffffff;
+    color: #1e2125;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.cod-proof-section input[type="text"]:focus {
+    border-color: #006be6;
+    box-shadow: 0 0 0 3px rgba(0, 107, 230, 0.1);
+}
+
+.cod-proof-section input[type="text"]::placeholder {
+    color: #a0a8b3;
+}
+
+.cod-proof-section button {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 9px;
+    background: #006be6;
+    color: #ffffff;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.cod-proof-section button:hover {
+    background: #0057bd;
+    transform: translateY(-1px);
+}
+
+
+/* =========================================
+   ORDER PROOF HISTORY
+========================================= */
 
 .cod-proof-history {
     margin-top: 20px;
@@ -29,6 +152,43 @@
     margin: 0 0 14px;
     color: #68717d;
     line-height: 1.6;
+}
+
+.cod-proof-history > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid #e5e9f0;
+}
+
+.cod-proof-history > div:first-of-type {
+    margin-top: 12px;
+}
+
+.cod-proof-history strong {
+    color: #1e2125;
+    font-size: 13px;
+}
+
+.cod-proof-history a {
+    color: #006be6;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.cod-proof-history a:hover {
+    text-decoration: underline;
+}
+
+.cod-proof-history > div p {
+    flex-basis: 100%;
+    margin: 0;
+    color: #68717d;
+    font-size: 13px;
+    line-height: 1.5;
 }
 
 .cod-proof-images {
@@ -56,27 +216,61 @@
     font-size: 13px;
 }
 
+
+/* =========================================
+   BUYER - CONFIRM YOUR ORDER
+========================================= */
+
 .buyer-order-confirm {
-    margin-top: 20px;
-    padding: 20px;
-    border: 1px solid #d8e8fb;
-    border-radius: 14px;
-    background: #f2f8ff;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 22px;
+    padding: 24px;
+    border: 1px solid #dce9f8;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #f5f9ff 0%, #ffffff 100%);
+    box-shadow: 0 5px 18px rgba(30, 80, 140, 0.06);
 }
 
 .buyer-order-confirm-heading {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: 14px;
+    margin: 0;
 }
 
 .buyer-order-confirm-heading > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    padding: 11px;
+    border-radius: 13px;
+    background: #e5f1ff;
     color: #006be6;
+    stroke-width: 2;
+}
+
+.buyer-order-confirm-heading h3 {
+    margin: 2px 0 7px;
+    color: #1e2125;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.buyer-order-confirm-heading p {
+    margin: 0;
+    color: #68717d;
+    font-size: 14px;
+    line-height: 1.65;
 }
 
 .buyer-order-confirm form {
+    display: flex;
     margin: 0;
 }
 
@@ -84,13 +278,77 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 9px;
+    min-height: 46px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 10px;
+    background: #006be6;
+    color: #ffffff;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.buyer-order-confirm button:hover {
+    background: #0057bd;
+    box-shadow: 0 5px 12px rgba(0, 107, 230, 0.2);
+    transform: translateY(-1px);
+}
+
+.buyer-order-confirm button i {
+    width: 17px;
+    height: 17px;
 }
 
 @media (max-width: 600px) {
+    .buyer-order-confirm {
+        padding: 17px;
+        border-radius: 14px;
+    }
+
+    .buyer-order-confirm-heading {
+        gap: 11px;
+    }
+
+    .buyer-order-confirm-heading > i {
+        width: 40px;
+        height: 40px;
+    }
+
+    .buyer-order-confirm-heading h3 {
+        font-size: 17px;
+    }
+
+    .buyer-order-confirm button {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+    .cod-proof-section,
     .cod-proof-history,
     .buyer-order-confirm {
         padding: 15px;
+    }
+
+    .cod-proof-section h3 {
+        font-size: 17px;
+    }
+
+    .cod-proof-section button {
+        width: 100%;
+    }
+
+    .cod-proof-history > div {
+        align-items: flex-start;
     }
 
     .cod-proof-images img {
