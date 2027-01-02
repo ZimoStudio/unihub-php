@@ -38,7 +38,6 @@ final class CheckoutController
             exit;
         }
 
-        // Validate and remove duplicate IDs.
         $listingIds = array_values(array_unique(array_filter(
             $listingIds,
             static fn ($id) => is_string($id) &&
@@ -112,7 +111,6 @@ final class CheckoutController
 
             $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            // Every submitted listing must still belong to this user's cart.
             if (count($items) !== count($listingIds)) {
                 $_SESSION['flash_error'] =
                     'Ada produk yang sudah tidak tersedia atau bukan dalam Cart anda.';
@@ -184,7 +182,6 @@ final class CheckoutController
                 }
             }
 
-            // Keep the selected IDs for the submit step.
             $_SESSION['checkout_listing_ids'] = array_column($items, 'id');
 
             view('checkout/index', [
@@ -259,9 +256,8 @@ final class CheckoutController
             $this->db->beginTransaction();
 
             /*
-            * Lock and revalidate every selected cart item.
-            * Never trust prices, seller IDs or listing data from the browser.
-            */
+             * Lock and revalidate every selected cart item.
+             */
             $placeholders = implode(
                 ', ',
                 array_fill(0, count($listingIds), '?')
@@ -304,9 +300,8 @@ final class CheckoutController
             }
 
             /*
-            * Rebuild seller groups using the same ordering
-            * as CheckoutController::index().
-            */
+             * Rebuild seller groups.
+             */
             $groups = [];
 
             foreach ($items as $item) {
@@ -346,8 +341,8 @@ final class CheckoutController
             }
 
             /*
-            * Validate all seller order details before inserting.
-            */
+             * Validate all seller order details before inserting.
+             */
             $preparedOrders = [];
 
             foreach ($groups as $index => $group) {
@@ -436,9 +431,6 @@ final class CheckoutController
                         );
                     }
 
-                    /*
-                    * The selected address must belong to this buyer.
-                    */
                     $addressStmt = $this->db->prepare("
                         SELECT
                             recipient_name,
@@ -484,8 +476,14 @@ final class CheckoutController
             }
 
             /*
-            * Create one COD order per seller.
-            */
+             * Notification service uses the same database connection,
+             * so notifications are committed or rolled back with COD orders.
+             */
+            $notificationService = new NotificationService($this->db);
+
+            /*
+             * Create one COD order per seller.
+             */
             foreach ($preparedOrders as $orderData) {
                 $orderId = $this->generateUuid();
 
@@ -531,8 +529,8 @@ final class CheckoutController
                 ]);
 
                 /*
-                * Store product snapshots and reserve one unit.
-                */
+                 * Store product snapshots and reserve one unit.
+                 */
                 foreach ($orderData['items'] as $item) {
                     $quantity = 1;
                     $unitPrice = (float) $item['price'];
@@ -578,8 +576,8 @@ final class CheckoutController
                 }
 
                 /*
-                * Record initial order status.
-                */
+                 * Record initial order status.
+                 */
                 $logStmt = $this->db->prepare("
                     INSERT INTO cod_order_status_logs (
                         order_id,
@@ -595,11 +593,24 @@ final class CheckoutController
                     $userId,
                     'COD request submitted.',
                 ]);
+
+                /*
+                 * Notify this seller about the new COD request.
+                 */
+                $notificationService->create(
+                    $orderData['seller_id'],
+                    'new_cod_order',
+                    'New COD order received',
+                    'You have received a new COD order. Review the order and respond to the buyer.',
+                    $userId,
+                    self::BASE_URL . '/seller-orders',
+                    $orderId
+                );
             }
 
             /*
-            * Remove only successfully ordered items from this buyer's cart.
-            */
+             * Remove only successfully ordered items from this buyer's cart.
+             */
             $deleteStmt = $this->db->prepare("
                 DELETE FROM cart_items
                 WHERE user_id = ?
@@ -639,5 +650,5 @@ final class CheckoutController
             exit;
         }
     }
-
 }
+?>

@@ -114,7 +114,7 @@ class SellerOrderController
             $this->db->beginTransaction();
 
             $stmt = $this->db->prepare("
-                SELECT id, status
+                SELECT id, buyer_id, status
                 FROM cod_orders
                 WHERE id = ? AND seller_id = ?
                 FOR UPDATE
@@ -201,6 +201,31 @@ class SellerOrderController
                     : 'Seller rejected the COD order. Reserved stock released.'
             ]);
 
+            // NOTIFY BUYER
+            $notificationService = new NotificationService($this->db);
+
+            if ($action === 'accept') {
+                $notificationService->create(
+                    $order['buyer_id'],
+                    'cod_order_accepted',
+                    'COD order accepted',
+                    'The seller has accepted your COD order. You can check the order for further details.',
+                    $sellerId,
+                    '/unihub-php/orders',
+                    $orderId
+                );
+            } else {
+                $notificationService->create(
+                    $order['buyer_id'],
+                    'cod_order_rejected',
+                    'COD order rejected',
+                    'The seller has rejected your COD order. The reserved product stock has been released.',
+                    $sellerId,
+                    '/unihub-php/orders',
+                    $orderId
+                );
+            }
+
             $this->db->commit();
 
             $_SESSION['flash_success'] = $action === 'accept'
@@ -267,7 +292,7 @@ class SellerOrderController
             $this->db->beginTransaction();
 
             $lock = $this->db->prepare("
-                SELECT id, status
+                SELECT id, buyer_id, status
                 FROM cod_orders
                 WHERE id = ? AND seller_id = ?
                 FOR UPDATE
@@ -320,6 +345,19 @@ class SellerOrderController
                 $sellerId,
                 'Seller uploaded handover proof. Awaiting buyer confirmation.'
             ]);
+
+            // NOTIFY BUYER
+            $notificationService = new NotificationService($this->db);
+
+            $notificationService->create(
+                $order['buyer_id'],
+                'cod_handover_submitted',
+                'Order handover proof submitted',
+                'The seller has submitted proof of handover. Please review the proof and confirm receipt when appropriate.',
+                $sellerId,
+                '/unihub-php/orders',
+                $orderId
+            );
 
             $this->db->commit();
 

@@ -280,7 +280,7 @@ class BuyerOrderController
             $this->db->beginTransaction();
 
             $stmt = $this->db->prepare("
-                SELECT id, status
+                SELECT id, seller_id, status
                 FROM cod_orders
                 WHERE id = ?
                 AND buyer_id = ?
@@ -345,6 +345,19 @@ class BuyerOrderController
                 $buyerId,
                 'Buyer confirmed receipt of the COD order.'
             ]);
+
+            // NOTIFY SELLER
+            $notificationService = new NotificationService($this->db);
+
+            $notificationService->create(
+                $order['seller_id'],
+                'cod_order_completed',
+                'COD order completed',
+                'The buyer has confirmed receipt of the order. Your transaction is now completed.',
+                $buyerId,
+                '/unihub-php/seller-orders',
+                $orderId
+            );
 
             $this->db->commit();
 
