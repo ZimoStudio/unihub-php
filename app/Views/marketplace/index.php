@@ -159,6 +159,46 @@ $buildUrl = static function (array $changes = []) use (
         >
             <input type="hidden" name="type" value="<?= e($type) ?>">
 
+            <?php if ($type === 'products'): ?>
+
+                <input
+                    type="hidden"
+                    name="category"
+                    value="<?= e($filters['category'] ?? '') ?>"
+                >
+
+                <input
+                    type="hidden"
+                    name="listing_type"
+                    value="<?= e($filters['listing_type'] ?? '') ?>"
+                >
+
+                <input
+                    type="hidden"
+                    name="condition"
+                    value="<?= e($filters['condition'] ?? '') ?>"
+                >
+
+                <input
+                    type="hidden"
+                    name="min_price"
+                    value="<?= e($filters['min_price'] ?? '') ?>"
+                >
+
+                <input
+                    type="hidden"
+                    name="max_price"
+                    value="<?= e($filters['max_price'] ?? '') ?>"
+                >
+
+                <input
+                    type="hidden"
+                    name="sort"
+                    value="<?= e($filters['sort'] ?? 'newest') ?>"
+                >
+
+            <?php endif; ?>
+
             <i data-lucide="search"></i>
 
             <input
