@@ -39,6 +39,7 @@ $address = new AddressController();
 $buyerOrders = new BuyerOrderController();
 $sellerOrders = new SellerOrderController();
 $sellerReview = new SellerReviewController();
+$support = new SupportController();
 
 
 // HOME — LANDING PAGE
@@ -392,7 +393,50 @@ if ($method === 'GET' && $path === '/') {
 
     $sellerOrders->respond($matches[1]);
 
+// HELP & SUPPORT
 
+} elseif (
+    $method === 'GET' &&
+    $path === '/support'
+) {
+
+    $support->index();
+
+} elseif (
+    $method === 'GET' &&
+    $path === '/support/new'
+) {
+
+    $support->create();
+
+} elseif (
+    $method === 'POST' &&
+    $path === '/support/new'
+) {
+
+    $support->store();
+
+} elseif (
+    $method === 'GET' &&
+    preg_match(
+        '#^/support/ticket/([0-9a-fA-F-]{36})$#',
+        $path,
+        $matches
+    )
+) {
+
+    $support->show($matches[1]);
+
+} elseif (
+    $method === 'POST' &&
+    preg_match(
+        '#^/support/ticket/([0-9a-fA-F-]{36})/reply$#',
+        $path,
+        $matches
+    )
+) {
+
+    $support->reply($matches[1]);
 
     
 

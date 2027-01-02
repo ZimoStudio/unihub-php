@@ -54,6 +54,7 @@ unset(
 
     <link rel="stylesheet" href="<?= $base ?>/assets/css/app.css">
     <link rel="stylesheet" href="<?= $base ?>/assets/css/notifications.css">
+    <link rel="stylesheet" href="<?= $base ?>/assets/css/support.css">
 
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -252,15 +253,16 @@ unset(
             <?php else: ?>
                 <a href="<?= $base ?>/login">Log In</a>
                 <a href="<?= $base ?>/register">Create Account</a>
-            <?php endif; ?>
-        </div>
-
-        <div class="footer-link-column footer-note-column">
-            <h3>Our Community</h3>
-            <p>
-                Connecting students through a simpler
-                and more accessible campus marketplace.
-            </p>
+                <?php endif; ?>
+            </div>
+            
+            <div class="footer-link-column footer-note-column">
+                <h3>Our Community</h3>
+                <a href="<?= $base ?>/support">Help & Support</a>
+                <p>
+                    Connecting students through a simpler
+                    and more accessible campus marketplace.
+                </p>
             <span class="footer-campus-tag">
                 <i data-lucide="graduation-cap"></i>
                 Built for campus life
