@@ -1,3 +1,4 @@
+
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap");
 
 @import url("./variables.css");
@@ -22,3 +23,4 @@
 @import url("./reviews.css");
 @import url("./orders.css");
 @import url("./cod-orders.css");
+@import url("./seller-ratings.css");

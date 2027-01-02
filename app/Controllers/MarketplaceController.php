@@ -75,7 +75,6 @@ final class MarketplaceController
             default => 'l.created_at DESC',
         };
 
-        // Ambil satu rekod tambahan untuk menentukan pagination.
         $offset = ($page - 1) * $this->pageSize;
 
         $sql = "
@@ -129,6 +128,12 @@ final class MarketplaceController
         $hasMore = count($rows) > $this->pageSize;
         $products = array_slice($rows, 0, $this->pageSize);
 
+        // Load seller ratings for sellers represented on this page.
+        $ratingService = new SellerRatingService($this->db);
+        $sellerRatings = $ratingService->summariesForSellers(
+            array_column($products, 'seller_id')
+        );
+
         foreach ($products as &$product) {
             $product['images'] = !empty($product['cover_image'])
                 ? [$product['cover_image']]
@@ -143,9 +148,16 @@ final class MarketplaceController
                 'university' => $product['seller_university'] ?? null,
             ];
 
-            // Rating belum disediakan dalam schema MySQL Marketplace.
-            $product['product_rating_average'] = 0;
-            $product['product_review_count'] = 0;
+            $rating = $sellerRatings[$product['seller_id']] ?? [
+                'average_rating' => 0,
+                'review_count' => 0,
+            ];
+
+            $product['seller_rating_average'] =
+                (float) $rating['average_rating'];
+
+            $product['seller_review_count'] =
+                (int) $rating['review_count'];
         }
 
         unset($product);
@@ -155,7 +167,7 @@ final class MarketplaceController
             'hasMore' => $hasMore,
         ];
     }
-    
+
     private function loadSellers(string $keyword = ''): array
     {
         $sql = "
@@ -216,10 +228,27 @@ final class MarketplaceController
 
         $sellers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+        // Load ratings in one query instead of querying each seller.
+        $ratingService = new SellerRatingService($this->db);
+        $sellerRatings = $ratingService->summariesForSellers(
+            array_column($sellers, 'id')
+        );
+
         foreach ($sellers as &$seller) {
             $seller['shop_name'] = null;
             $seller['shop_avatar_url'] = null;
             $seller['shop_location'] = null;
+
+            $rating = $sellerRatings[$seller['id']] ?? [
+                'average_rating' => 0,
+                'review_count' => 0,
+            ];
+
+            $seller['average_rating'] =
+                (float) $rating['average_rating'];
+
+            $seller['review_count'] =
+                (int) $rating['review_count'];
         }
 
         unset($seller);
@@ -254,7 +283,7 @@ final class MarketplaceController
             'condition' => is_string($_GET['condition'] ?? null)
                 ? trim($_GET['condition'])
                 : '',
-            
+
             'listing_type' => is_string($_GET['listing_type'] ?? null)
                 ? trim($_GET['listing_type'])
                 : '',

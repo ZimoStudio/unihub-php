@@ -514,11 +514,11 @@ $buildUrl = static function (array $changes = []) use (
                                     ?? 'UniHub Seller';
 
                                 $ratingAverage = (float) (
-                                    $product['product_rating_average'] ?? 0
+                                    $product['seller_rating_average'] ?? 0
                                 );
 
                                 $reviewCount = (int) (
-                                    $product['product_review_count'] ?? 0
+                                    $product['seller_review_count'] ?? 0
                                 );
                                 ?>
 
@@ -759,6 +759,22 @@ $buildUrl = static function (array $changes = []) use (
 
                                         <?= (int) $seller['active_listing_count'] ?>
                                         active listings
+                                    </span>
+
+                                    <span class="seller-search-rating">
+                                        <i data-lucide="star"></i>
+
+                                        <?php if ((int) ($seller['review_count'] ?? 0) > 0): ?>
+
+                                            <?= number_format((float) $seller['average_rating'], 1) ?>
+
+                                            (<?= (int) $seller['review_count'] ?> reviews)
+
+                                        <?php else: ?>
+
+                                            No reviews yet
+
+                                        <?php endif; ?>
                                     </span>
 
                                     <?php if (!empty($seller['university'])): ?>

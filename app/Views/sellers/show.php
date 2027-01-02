@@ -235,6 +235,28 @@ $formatPrice = static function ($price): string {
     </section>
 
     <!-- =====================================
+         SELLER RATINGS & REVIEWS
+    ====================================== -->
+
+    <section class="seller-ratings-container">
+
+        <?php
+        $ratingSummary = $ratingSummary ?? [
+            'review_count' => 0,
+            'average_rating' => 0,
+            'distribution' => [],
+        ];
+
+        $sellerReviews = $sellerReviews ?? [];
+        ?>
+
+        <?php require BASE_PATH . '/app/Views/sellers/_rating-summary.php'; ?>
+
+        <?php require BASE_PATH . '/app/Views/sellers/_review-list.php'; ?>
+
+    </section>
+
+    <!-- =====================================
          SELLER LISTINGS
     ====================================== -->
 

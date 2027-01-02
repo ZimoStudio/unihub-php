@@ -111,7 +111,7 @@ final class ProductController
             return null;
         }
 
-        // Load product images
+        // Load product images.
         $imageStmt = $this->db->prepare("
             SELECT image_path
             FROM listing_images
@@ -214,7 +214,7 @@ final class ProductController
         $userId = $this->userId();
 
         try {
-            // Product from MySQL
+            // Product from MySQL.
             $product = $this->fetchListingFromMySql($id);
 
             if (!$product) {
@@ -227,7 +227,7 @@ final class ProductController
                 return;
             }
 
-            // Category
+            // Category.
             $category = null;
 
             if (!empty($product['category_id'])) {
@@ -237,7 +237,7 @@ final class ProductController
                 ];
             }
 
-            // Seller
+            // Seller.
             $seller = null;
 
             if (!empty($product['seller_id'])) {
@@ -252,14 +252,19 @@ final class ProductController
                 ];
             }
 
-            // Product rating
-            // Rating migration will be handled separately.
+            // Seller rating from seller_reviews.
+            $ratingService = new SellerRatingService($this->db);
+
+            $summary = $ratingService->summary(
+                (string) $product['seller_id']
+            );
+
             $rating = [
-                'average' => 0,
-                'count' => 0,
+                'average' => $summary['average_rating'],
+                'count' => $summary['review_count'],
             ];
 
-            // Cart and Favourite state — MySQL
+            // Cart and Favourite state — MySQL.
             $savedState = [
                 'isInCart' => false,
                 'isFavorite' => false,
@@ -329,7 +334,7 @@ final class ProductController
         }
 
         try {
-            // Get product from MySQL
+            // Get product from MySQL.
             $product = $this->fetchListingFromMySql($id);
 
             if (!$product) {
@@ -354,7 +359,7 @@ final class ProductController
             if ($action === 'cart') {
 
                 if ($savedState['isInCart']) {
-                    // Remove from Cart
+                    // Remove from Cart.
                     $stmt = $this->db->prepare("
                         DELETE FROM cart_items
                         WHERE user_id = :user_id
@@ -370,7 +375,7 @@ final class ProductController
                         'Produk telah dikeluarkan daripada Cart.';
 
                 } else {
-                    // Only active products can be added
+                    // Only active products can be added.
                     if (($product['status'] ?? '') !== 'active') {
                         $_SESSION['flash_error'] =
                             'Produk ini tidak lagi tersedia untuk dibeli.';
@@ -394,7 +399,7 @@ final class ProductController
                         $this->redirectToProduct($id);
                     }
 
-                    // Lock user row to prevent concurrent cart limit checks
+                    // Lock user row to prevent concurrent cart limit checks.
                     $this->db->beginTransaction();
 
                     $lockStmt = $this->db->prepare("
@@ -412,7 +417,7 @@ final class ProductController
                         throw new RuntimeException('User tidak dijumpai.');
                     }
 
-                    // Check whether item was added in another request
+                    // Check whether item was added in another request.
                     $existsStmt = $this->db->prepare("
                         SELECT 1
                         FROM cart_items
@@ -435,7 +440,7 @@ final class ProductController
                         $this->redirectToProduct($id);
                     }
 
-                    // Enforce Cart limit
+                    // Enforce Cart limit.
                     $countStmt = $this->db->prepare("
                         SELECT COUNT(*)
                         FROM cart_items
@@ -457,7 +462,7 @@ final class ProductController
                         $this->redirectToProduct($id);
                     }
 
-                    // Insert into Cart
+                    // Insert into Cart.
                     $insertStmt = $this->db->prepare("
                         INSERT INTO cart_items (
                             user_id,
@@ -482,7 +487,7 @@ final class ProductController
             } else {
 
                 if ($savedState['isFavorite']) {
-                    // Remove Favourite
+                    // Remove Favourite.
                     $stmt = $this->db->prepare("
                         DELETE FROM favorites
                         WHERE user_id = :user_id
@@ -498,7 +503,7 @@ final class ProductController
                         'Produk telah dibuang daripada Favourite.';
 
                 } else {
-                    // Add Favourite
+                    // Add Favourite.
                     $stmt = $this->db->prepare("
                         INSERT INTO favorites (
                             user_id,

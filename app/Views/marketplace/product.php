@@ -1,3 +1,4 @@
+
 <?php
 
 $base = '/unihub-php';
@@ -9,8 +10,8 @@ $product = is_array($product ?? null) ? $product : [];
 $category = is_array($category ?? null) ? $category : null;
 
 /** @var array<string, mixed>|null $seller */
-
 $seller = is_array($seller ?? null) ? $seller : null;
+
 $rating = $rating ?? ['average' => 0, 'count' => 0];
 $isAuthenticated = $isAuthenticated ?? false;
 
@@ -220,12 +221,12 @@ $formatPrice = static function ($price): string {
                             </strong>
 
                             <span>
-                                (<?= (int) $rating['count'] ?> reviews)
+                                (<?= (int) $rating['count'] ?> seller reviews)
                             </span>
 
                         <?php else: ?>
 
-                            <span>No reviews yet</span>
+                            <span>No seller reviews yet</span>
 
                         <?php endif; ?>
 
@@ -295,7 +296,6 @@ $formatPrice = static function ($price): string {
                 <div class="product-detail-divider"></div>
 
 
-                
                 <!-- SELLER -->
                 <a
                     href="<?= e($base) ?>/seller/<?= e($seller['id'] ?? '') ?>"
@@ -344,7 +344,6 @@ $formatPrice = static function ($price): string {
                         <i data-lucide="chevron-right"></i>
                     </div>
                 </a>
-
 
 
                 <?php if (!$isAuthenticated): ?>

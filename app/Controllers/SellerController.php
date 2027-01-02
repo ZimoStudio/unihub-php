@@ -197,6 +197,12 @@ final class SellerController
 
             $listings = $listingStmt->fetchAll(PDO::FETCH_ASSOC);
 
+            // Seller rating and latest reviews.
+            $ratingService = new SellerRatingService($this->db);
+
+            $ratingSummary = $ratingService->summary($id);
+            $sellerReviews = $ratingService->latest($id, 20);
+
             view('sellers/show', [
                 'pageTitle' => (
                     $seller['shop_name']
@@ -206,6 +212,8 @@ final class SellerController
                 'seller' => $seller,
                 'listings' => $listings,
                 'listingCount' => count($listings),
+                'ratingSummary' => $ratingSummary,
+                'sellerReviews' => $sellerReviews,
             ]);
 
         } catch (Throwable $exception) {
@@ -312,9 +320,6 @@ final class SellerController
         $oldFiles = [];
 
         try {
-            /*
-             * Dapatkan maklumat kedai sedia ada.
-             */
             $currentStmt = $this->db->prepare("
                 SELECT
                     shop_logo_url,
@@ -331,9 +336,6 @@ final class SellerController
             $shopLogo = $currentShop['shop_logo_url'] ?? null;
             $shopCover = $currentShop['shop_cover_url'] ?? null;
 
-            /*
-             * Upload logo baharu.
-             */
             $uploadedLogo = $this->uploadShopImage('shop_logo');
 
             if ($uploadedLogo !== null) {
@@ -353,9 +355,6 @@ final class SellerController
                 $shopLogo = null;
             }
 
-            /*
-             * Upload cover baharu.
-             */
             $uploadedCover = $this->uploadShopImage('shop_cover');
 
             if ($uploadedCover !== null) {
@@ -375,14 +374,8 @@ final class SellerController
                 $shopCover = null;
             }
 
-            /*
-             * Simpan maklumat kedai.
-             */
             $this->db->beginTransaction();
 
-            /*
-             * Semak sama ada profile pengguna sudah wujud.
-             */
             $profileStmt = $this->db->prepare("
                 SELECT id
                 FROM profiles
@@ -395,9 +388,6 @@ final class SellerController
             $profile = $profileStmt->fetch(PDO::FETCH_ASSOC);
 
             if ($profile) {
-                /*
-                 * Profile sedia ada: kemas kini maklumat kedai.
-                 */
                 $stmt = $this->db->prepare("
                     UPDATE profiles
                     SET
@@ -417,9 +407,6 @@ final class SellerController
                 ]);
 
             } else {
-                /*
-                 * Profile belum wujud: cipta UUID untuk primary key.
-                 */
                 $profileId = sprintf(
                     '%s-%s-%s-%s-%s',
                     bin2hex(random_bytes(4)),
@@ -453,9 +440,6 @@ final class SellerController
 
             $this->db->commit();
 
-            /*
-             * Padam gambar lama selepas database berjaya dikemas kini.
-             */
             foreach (array_unique($oldFiles) as $oldFile) {
                 if (!in_array($oldFile, $newFiles, true)) {
                     $this->deleteShopImage($oldFile);
@@ -473,9 +457,6 @@ final class SellerController
                 $this->db->rollBack();
             }
 
-            /*
-             * Padam fail baharu jika proses simpan gagal.
-             */
             foreach ($newFiles as $newFile) {
                 $this->deleteShopImage($newFile);
             }
