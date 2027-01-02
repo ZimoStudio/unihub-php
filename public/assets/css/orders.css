@@ -31,3 +31,170 @@
     font-size: 12px;
     font-weight: 700;
 }
+
+
+/* =========================================
+   ORDER TRACKING
+========================================= */
+
+.order-tracking {
+    margin-top: 22px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.order-tracking-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.order-tracking-eyebrow {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.order-tracking-heading h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.order-tracking-count {
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.order-tracking-timeline {
+    display: flex;
+    flex-direction: column;
+}
+
+.order-tracking-event {
+    position: relative;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 13px;
+    padding-bottom: 24px;
+}
+
+.order-tracking-event:last-child {
+    padding-bottom: 0;
+}
+
+.order-tracking-marker {
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+
+.order-tracking-marker::after {
+    content: "";
+    position: absolute;
+    top: 13px;
+    bottom: -2px;
+    width: 2px;
+    background: #e5e9f0;
+}
+
+.order-tracking-event:last-child .order-tracking-marker::after {
+    display: none;
+}
+
+.order-tracking-marker span {
+    position: relative;
+    z-index: 1;
+    width: 11px;
+    height: 11px;
+    margin-top: 3px;
+    border: 2px solid #aab4c2;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.order-tracking-event.latest .order-tracking-marker span {
+    width: 13px;
+    height: 13px;
+    border-color: var(--primary);
+    background: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+.order-tracking-content {
+    min-width: 0;
+}
+
+.order-tracking-event-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.order-tracking-event-header strong {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tracking-current-badge {
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: #eaf3ff;
+    color: var(--primary);
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.order-tracking-content p {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.order-tracking-content time {
+    display: block;
+    margin-top: 7px;
+    color: #98a2b3;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.order-tracking-empty {
+    padding: 15px;
+    border-radius: 8px;
+    background: #f7f9fc;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .order-tracking {
+        padding: 17px;
+    }
+
+    .order-tracking-heading h3 {
+        font-size: 16px;
+    }
+
+    .order-tracking-event-header strong {
+        font-size: 12px;
+    }
+}

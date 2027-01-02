@@ -52,7 +52,7 @@ class BuyerOrderController
                 array_fill(0, count($orderIds), '?')
             );
 
-            // GET ORDER ITEMS AND PRODUCT IMAGES
+            // ORDER ITEMS AND PRODUCT IMAGES
             $itemStmt = $this->db->prepare("
                 SELECT
                     oi.*,
@@ -75,15 +75,13 @@ class BuyerOrderController
 
             $itemStmt->execute($orderIds);
 
-            $items = $itemStmt->fetchAll(PDO::FETCH_ASSOC);
-
             $itemsByOrder = [];
 
-            foreach ($items as $item) {
+            foreach ($itemStmt->fetchAll(PDO::FETCH_ASSOC) as $item) {
                 $itemsByOrder[$item['order_id']][] = $item;
             }
 
-            // GET COD ORDER PROOFS
+            // ORDER PROOFS
             $proofStmt = $this->db->prepare("
                 SELECT
                     id,
@@ -100,21 +98,47 @@ class BuyerOrderController
 
             $proofStmt->execute($orderIds);
 
-            $proofs = $proofStmt->fetchAll(PDO::FETCH_ASSOC);
-
             $proofsByOrder = [];
 
-            foreach ($proofs as $proof) {
+            foreach ($proofStmt->fetchAll(PDO::FETCH_ASSOC) as $proof) {
                 $proofsByOrder[$proof['order_id']][] = $proof;
             }
 
-            // ATTACH ITEMS AND PROOFS TO EACH ORDER
+            // ORDER STATUS HISTORY
+            $historyStmt = $this->db->prepare("
+                SELECT
+                    id,
+                    order_id,
+                    actor_id,
+                    old_status,
+                    new_status,
+                    note,
+                    created_at
+                FROM cod_order_status_logs
+                WHERE order_id IN ($placeholders)
+                ORDER BY created_at ASC, id ASC
+            ");
+
+            $historyStmt->execute($orderIds);
+
+            $historyByOrder = [];
+
+            foreach ($historyStmt->fetchAll(PDO::FETCH_ASSOC) as $history) {
+                $historyByOrder[$history['order_id']][] = $history;
+            }
+
+            // ATTACH RELATED DATA
             foreach ($orders as &$order) {
+                $orderId = $order['id'];
+
                 $order['items'] =
-                    $itemsByOrder[$order['id']] ?? [];
+                    $itemsByOrder[$orderId] ?? [];
 
                 $order['proofs'] =
-                    $proofsByOrder[$order['id']] ?? [];
+                    $proofsByOrder[$orderId] ?? [];
+
+                $order['history'] =
+                    $historyByOrder[$orderId] ?? [];
             }
 
             unset($order);
@@ -142,7 +166,8 @@ class BuyerOrderController
             $stmt = $this->db->prepare("
                 SELECT id, status
                 FROM cod_orders
-                WHERE id = ? AND buyer_id = ?
+                WHERE id = ?
+                AND buyer_id = ?
                 FOR UPDATE
             ");
 

@@ -18,12 +18,6 @@ $currentPath = preg_replace(
 
 $currentPath = rtrim($currentPath, '/') ?: '/';
 
-$isOrdersPage = in_array(
-    $currentPath,
-    ['/orders', '/seller-orders'],
-    true
-);
-
 $isAccountPage = in_array(
     $currentPath,
     [
@@ -99,7 +93,7 @@ unset(
                 </a>
 
                 <!-- ORDERS -->
-                <details class="header-dropdown" <?= $isOrdersPage ? 'open' : '' ?>>
+                <details class="header-dropdown">
                     <summary>
                         <i data-lucide="clipboard-list"></i>
                         <span>Orders</span>

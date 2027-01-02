@@ -197,6 +197,92 @@ $statusClasses = [
                         </small>
                     </div>
 
+                    <!-- ORDER TRACKING TIMELINE -->
+                    <?php
+                    $history = $order['history'] ?? [];
+
+                    $trackingLabels = [
+                        'pending' => 'Order Placed',
+                        'accepted' => 'Seller Accepted Order',
+                        'rejected' => 'Seller Rejected Order',
+                        'cancelled' => 'Order Cancelled',
+                        'needs_review' => 'Handover Proof Submitted',
+                        'completed' => 'Order Completed',
+                        'disputed' => 'Order Under Dispute',
+                        'expired' => 'Order Expired',
+                    ];
+                    ?>
+
+                    <section class="order-tracking">
+                        <div class="order-tracking-heading">
+                            <div>
+                                <span class="order-tracking-eyebrow">
+                                    ORDER ACTIVITY
+                                </span>
+                                <h3>Order Tracking</h3>
+                            </div>
+
+                            <span class="order-tracking-count">
+                                <?= count($history) ?> updates
+                            </span>
+                        </div>
+
+                        <?php if (empty($history)): ?>
+                            <p class="order-tracking-empty">
+                                No tracking activity available yet.
+                            </p>
+                        <?php else: ?>
+
+                            <div class="order-tracking-timeline">
+                                <?php foreach ($history as $index => $event): ?>
+                                    <?php
+                                    $eventStatus = $event['new_status'] ?? '';
+                                    $eventLabel = $trackingLabels[$eventStatus]
+                                        ?? ucfirst(str_replace('_', ' ', $eventStatus));
+
+                                    $isLatest = $index === count($history) - 1;
+
+                                    $eventNote = trim((string) ($event['note'] ?? ''));
+                                    ?>
+
+                                    <div class="order-tracking-event <?= $isLatest ? 'latest' : '' ?>">
+                                        <div class="order-tracking-marker">
+                                            <span></span>
+                                        </div>
+
+                                        <div class="order-tracking-content">
+                                            <div class="order-tracking-event-header">
+                                                <strong>
+                                                    <?= htmlspecialchars($eventLabel) ?>
+                                                </strong>
+
+                                                <?php if ($isLatest): ?>
+                                                    <span class="tracking-current-badge">
+                                                        Latest
+                                                    </span>
+                                                <?php endif; ?>
+                                            </div>
+
+                                            <?php if ($eventNote !== ''): ?>
+                                                <p>
+                                                    <?= htmlspecialchars($eventNote) ?>
+                                                </p>
+                                            <?php endif; ?>
+
+                                            <time>
+                                                <?= date(
+                                                    'd M Y, h:i A',
+                                                    strtotime($event['created_at'])
+                                                ) ?>
+                                            </time>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+
+                        <?php endif; ?>
+                    </section>
+
                     <!-- Buyer cancellation -->
                     <?php if ($status === 'pending'): ?>
                         <div class="buyer-order-actions">
