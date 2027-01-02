@@ -233,6 +233,89 @@ $statusClasses = [
                         </div>
                     <?php endif; ?>
 
+                    <?php if ($status === 'accepted'): ?>
+
+                        <div class="cod-proof-section">
+                            <h3>Complete Order Handover</h3>
+                            <p>
+                                Upload gambar sebagai bukti produk telah diserahkan
+                                kepada buyer.
+                            </p>
+
+                            <form
+                                method="POST"
+                                enctype="multipart/form-data"
+                                action="<?= $base ?>/seller-orders/<?= e($order['id']) ?>/handover"
+                            >
+                                <?= csrf_field() ?>
+
+                                <label for="proof-<?= e($order['id']) ?>">
+                                    Handover Proof Image
+                                </label>
+
+                                <input
+                                    id="proof-<?= e($order['id']) ?>"
+                                    type="file"
+                                    name="proof_image"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    required
+                                >
+
+                                <label>Description (optional)</label>
+
+                                <input
+                                    type="text"
+                                    name="description"
+                                    maxlength="500"
+                                    placeholder="Contoh: Produk telah diserahkan kepada buyer."
+                                >
+
+                                <button type="submit" class="seller-order-accept">
+                                    Submit Handover Proof
+                                </button>
+                            </form>
+                        </div>
+
+                    <?php endif; ?>
+
+                    <?php if (!empty($order['proofs'])): ?>
+
+                        <div class="cod-proof-history">
+                            <h3>Order Proofs</h3>
+
+                            <?php foreach ($order['proofs'] as $proof): ?>
+                                <?php
+                                $proofImage = $proof['image_path'];
+
+                                if (!preg_match('/^https?:\/\//i', $proofImage)) {
+                                    $proofImage = $base . '/' . ltrim($proofImage, '/');
+                                }
+                                ?>
+
+                                <div>
+                                    <strong>
+                                        <?= $proof['proof_type'] === 'seller_handover'
+                                            ? 'Seller Handover'
+                                            : 'Buyer Receipt' ?>
+                                    </strong>
+
+                                    <a
+                                        href="<?= e($proofImage) ?>"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        View Proof
+                                    </a>
+
+                                    <?php if (!empty($proof['description'])): ?>
+                                        <p><?= e($proof['description']) ?></p>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                    <?php endif; ?>
+
                 </article>
             <?php endforeach; ?>
         </div>

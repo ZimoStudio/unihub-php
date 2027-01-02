@@ -94,4 +94,189 @@ class BuyerOrderController
             'orders' => $orders,
         ]);
     }
+
+
+    public function cancel(string $orderId): void
+    {
+        verify_csrf();
+
+        if (empty($_SESSION['auth']['user']['id'])) {
+            header('Location: /unihub-php/login');
+            exit;
+        }
+
+        $buyerId = $_SESSION['auth']['user']['id'];
+
+        try {
+            $this->db->beginTransaction();
+
+            $stmt = $this->db->prepare("
+                SELECT id, status
+                FROM cod_orders
+                WHERE id = ? AND buyer_id = ?
+                FOR UPDATE
+            ");
+
+            $stmt->execute([$orderId, $buyerId]);
+            $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$order || $order['status'] !== 'pending') {
+                throw new RuntimeException('Pesanan ini tidak boleh dibatalkan.');
+            }
+
+            $itemsStmt = $this->db->prepare("
+                SELECT listing_id, quantity
+                FROM cod_order_items
+                WHERE order_id = ?
+                AND listing_id IS NOT NULL
+                FOR UPDATE
+            ");
+
+            $itemsStmt->execute([$orderId]);
+
+            $release = $this->db->prepare("
+                UPDATE listings
+                SET reserved_quantity = reserved_quantity - ?
+                WHERE id = ?
+                AND reserved_quantity >= ?
+            ");
+
+            foreach ($itemsStmt->fetchAll(PDO::FETCH_ASSOC) as $item) {
+                $qty = (int) $item['quantity'];
+
+                $release->execute([
+                    $qty,
+                    $item['listing_id'],
+                    $qty
+                ]);
+
+                if ($release->rowCount() !== 1) {
+                    throw new RuntimeException('Gagal melepaskan stok produk.');
+                }
+            }
+
+            $update = $this->db->prepare("
+                UPDATE cod_orders
+                SET status = 'cancelled', cancelled_at = NOW()
+                WHERE id = ? AND buyer_id = ? AND status = 'pending'
+            ");
+
+            $update->execute([$orderId, $buyerId]);
+
+            if ($update->rowCount() !== 1) {
+                throw new RuntimeException('Pesanan gagal dibatalkan.');
+            }
+
+            $log = $this->db->prepare("
+                INSERT INTO cod_order_status_logs
+                    (order_id, actor_id, old_status, new_status, note)
+                VALUES (?, ?, 'pending', 'cancelled', ?)
+            ");
+
+            $log->execute([
+                $orderId,
+                $buyerId,
+                'Buyer cancelled the COD order. Reserved stock released.'
+            ]);
+
+            $this->db->commit();
+
+            $_SESSION['flash_success'] = 'Pesanan berjaya dibatalkan.';
+
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            error_log('Buyer COD cancellation: ' . $e->getMessage());
+            $_SESSION['flash_error'] = $e->getMessage();
+        }
+
+        header('Location: /unihub-php/orders');
+        exit;
+    }
+
+    public function confirmReceipt(string $orderId): void
+    {
+        verify_csrf();
+
+        if (empty($_SESSION['auth']['user']['id'])) {
+            header('Location: /unihub-php/login');
+            exit;
+        }
+
+        $buyerId = $_SESSION['auth']['user']['id'];
+
+        try {
+            $this->db->beginTransaction();
+
+            $stmt = $this->db->prepare("
+                SELECT id, status
+                FROM cod_orders
+                WHERE id = ? AND buyer_id = ?
+                FOR UPDATE
+            ");
+
+            $stmt->execute([$orderId, $buyerId]);
+            $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$order || $order['status'] !== 'needs_review') {
+                throw new RuntimeException('Pesanan belum sedia untuk disahkan.');
+            }
+
+            $proofStmt = $this->db->prepare("
+                SELECT id
+                FROM cod_order_proofs
+                WHERE order_id = ?
+                AND proof_type = 'seller_handover'
+                LIMIT 1
+            ");
+
+            $proofStmt->execute([$orderId]);
+
+            if (!$proofStmt->fetch()) {
+                throw new RuntimeException('Bukti serahan seller tidak dijumpai.');
+            }
+
+            $update = $this->db->prepare("
+                UPDATE cod_orders
+                SET status = 'completed', completed_at = NOW()
+                WHERE id = ? AND buyer_id = ? AND status = 'needs_review'
+            ");
+
+            $update->execute([$orderId, $buyerId]);
+
+            if ($update->rowCount() !== 1) {
+                throw new RuntimeException('Pesanan gagal disahkan.');
+            }
+
+            $log = $this->db->prepare("
+                INSERT INTO cod_order_status_logs
+                    (order_id, actor_id, old_status, new_status, note)
+                VALUES (?, ?, 'needs_review', 'completed', ?)
+            ");
+
+            $log->execute([
+                $orderId,
+                $buyerId,
+                'Buyer confirmed receipt of the COD order.'
+            ]);
+
+            $this->db->commit();
+
+            $_SESSION['flash_success'] = 'Penerimaan pesanan berjaya disahkan.';
+
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            error_log('Buyer COD confirmation: ' . $e->getMessage());
+            $_SESSION['flash_error'] = $e->getMessage();
+        }
+
+        header('Location: /unihub-php/orders');
+        exit;
+    }
+
 }

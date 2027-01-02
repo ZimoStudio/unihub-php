@@ -374,6 +374,30 @@ if ($method === 'GET' && $path === '/') {
 
     $buyerOrders->index();
 
+
+} elseif (
+    $method === 'POST' &&
+    preg_match(
+        '#^/orders/([0-9a-fA-F-]{36})/cancel$#',
+        $path,
+        $matches
+    )
+) {
+
+    $buyerOrders->cancel($matches[1]);
+
+} elseif (
+    $method === 'POST' &&
+    preg_match(
+        '#^/orders/([0-9a-fA-F-]{36})/confirm-receipt$#',
+        $path,
+        $matches
+    )
+) {
+
+    $buyerOrders->confirmReceipt($matches[1]);
+
+
 // SELLER ORDERS
 } elseif (
     $method === 'GET' &&
@@ -392,6 +416,19 @@ if ($method === 'GET' && $path === '/') {
 ) {
 
     $sellerOrders->respond($matches[1]);
+
+
+} elseif (
+    $method === 'POST' &&
+    preg_match(
+        '#^/seller-orders/([0-9a-fA-F-]{36})/handover$#',
+        $path,
+        $matches
+    )
+) {
+
+    $sellerOrders->handover($matches[1]);
+
 
 // HELP & SUPPORT
 

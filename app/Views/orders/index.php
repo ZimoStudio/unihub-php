@@ -47,6 +47,9 @@ $statusClasses = [
                 $status = $order['status'];
                 $statusLabel = $statusLabels[$status] ?? ucfirst($status);
                 $statusClass = $statusClasses[$status] ?? 'muted';
+
+                $orderId = $order['id'];
+                $proofs = $order['proofs'] ?? [];
                 ?>
 
                 <article class="order-card">
@@ -59,12 +62,13 @@ $statusClasses = [
                                 >
                             <?php else: ?>
                                 <div class="seller-avatar-placeholder">
-                                    <?= strtoupper(substr($order['seller_name'], 0, 1)) ?>
+                                    <?= strtoupper(substr($order['seller_name'] ?? 'S', 0, 1)) ?>
                                 </div>
                             <?php endif; ?>
 
                             <div>
-                                <strong><?= htmlspecialchars($order['seller_name']) ?></strong>
+                                <strong><?= htmlspecialchars($order['seller_name'] ?? 'Seller') ?></strong>
+
                                 <?php if (!empty($order['seller_username'])): ?>
                                     <span>
                                         @<?= htmlspecialchars($order['seller_username']) ?>
@@ -73,7 +77,7 @@ $statusClasses = [
                             </div>
                         </div>
 
-                        <span class="order-status <?= $statusClass ?>">
+                        <span class="order-status <?= htmlspecialchars($statusClass) ?>">
                             <?= htmlspecialchars($statusLabel) ?>
                         </span>
                     </div>
@@ -96,6 +100,7 @@ $statusClasses = [
                                         $image = $base . '/' . $image;
                                     }
                                     ?>
+
                                     <img
                                         src="<?= htmlspecialchars($image) ?>"
                                         alt="<?= htmlspecialchars($item['product_title']) ?>"
@@ -108,6 +113,7 @@ $statusClasses = [
                                     <strong>
                                         <?= htmlspecialchars($item['product_title']) ?>
                                     </strong>
+
                                     <span>
                                         <?= ucfirst($item['listing_type']) ?>
                                         · Qty <?= (int) $item['quantity'] ?>
@@ -187,36 +193,135 @@ $statusClasses = [
                         </div>
 
                         <small>
-                            Order #<?= htmlspecialchars(substr($order['id'], 0, 8)) ?>
+                            Order #<?= htmlspecialchars(substr($orderId, 0, 8)) ?>
                         </small>
                     </div>
 
-                    <?php if ($order['status'] === 'completed'): ?>
+                    <!-- Buyer cancellation -->
+                    <?php if ($status === 'pending'): ?>
+                        <div class="buyer-order-actions">
+                            <form
+                                method="POST"
+                                action="<?= $base ?>/orders/<?= htmlspecialchars($orderId) ?>/cancel"
+                                onsubmit="return confirm('Adakah anda pasti mahu membatalkan pesanan ini?');"
+                            >
+                                <?= csrf_field() ?>
 
+                                <button
+                                    type="submit"
+                                    class="seller-order-reject"
+                                >
+                                    <i data-lucide="x-circle"></i>
+                                    Cancel Order
+                                </button>
+                            </form>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- Seller handover proof -->
+                    <?php if (!empty($proofs)): ?>
+                        <?php
+                        $handoverProofs = array_filter(
+                            $proofs,
+                            fn($proof) => $proof['proof_type'] === 'seller_handover'
+                        );
+                        ?>
+
+                        <?php if (!empty($handoverProofs)): ?>
+                            <div class="cod-proof-history">
+                                <h3>Seller Handover Proof</h3>
+
+                                <p>
+                                    Seller telah menghantar bukti serahan pesanan.
+                                    Sila semak gambar di bawah.
+                                </p>
+
+                                <div class="cod-proof-images">
+                                    <?php foreach ($handoverProofs as $proof): ?>
+                                        <?php
+                                        $proofImage = $proof['image_path'];
+
+                                        if (!preg_match('/^https?:\/\//i', $proofImage)) {
+                                            $proofImage = $base . '/' . ltrim($proofImage, '/');
+                                        }
+                                        ?>
+
+                                        <a
+                                            href="<?= htmlspecialchars($proofImage) ?>"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            <img
+                                                src="<?= htmlspecialchars($proofImage) ?>"
+                                                alt="Seller handover proof"
+                                            >
+                                        </a>
+
+                                        <?php if (!empty($proof['description'])): ?>
+                                            <p>
+                                                <?= htmlspecialchars($proof['description']) ?>
+                                            </p>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    <?php endif; ?>
+
+                    <!-- Buyer receipt confirmation -->
+                    <?php if ($status === 'needs_review'): ?>
+                        <div class="buyer-order-confirm">
+                            <div class="buyer-order-confirm-heading">
+                                <i data-lucide="package-check"></i>
+
+                                <div>
+                                    <h3>Confirm Your Order</h3>
+                                    <p>
+                                        Seller telah menghantar bukti serahan.
+                                        Sila pastikan anda telah menerima pesanan
+                                        sebelum mengesahkannya.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <form
+                                method="POST"
+                                action="<?= $base ?>/orders/<?= htmlspecialchars($orderId) ?>/confirm-receipt"
+                                onsubmit="return confirm('Adakah anda telah menerima pesanan ini?');"
+                            >
+                                <?= csrf_field() ?>
+
+                                <button
+                                    type="submit"
+                                    class="seller-order-accept"
+                                >
+                                    <i data-lucide="check-circle"></i>
+                                    Confirm Received
+                                </button>
+                            </form>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- Completed order review -->
+                    <?php if ($status === 'completed'): ?>
                         <div class="order-review-action">
-
                             <?php if (!empty($order['review_id'])): ?>
-
                                 <span class="order-reviewed-label">
                                     <i data-lucide="check-circle"></i>
                                     Reviewed
                                 </span>
-
                             <?php else: ?>
-
                                 <a
-                                    href="<?= $base ?>/orders/<?= htmlspecialchars($order['id']) ?>/review"
+                                    href="<?= $base ?>/orders/<?= htmlspecialchars($orderId) ?>/review"
                                     class="order-review-button"
                                 >
                                     <i data-lucide="star"></i>
                                     Write a Review
                                 </a>
-
                             <?php endif; ?>
-
                         </div>
-
                     <?php endif; ?>
+
                 </article>
             <?php endforeach; ?>
         </div>

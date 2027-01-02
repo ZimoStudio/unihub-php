@@ -5,6 +5,8 @@ class SellerOrderController
 {
     private PDO $db;
 
+    private const MAX_PROOF_SIZE = 5 * 1024 * 1024;
+
     public function __construct()
     {
         $this->db = Database::connection();
@@ -40,38 +42,51 @@ class SellerOrderController
         $stmt->execute([$sellerId]);
         $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        if (!empty($orders)) {
-            $orderIds = array_column($orders, 'id');
-            $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+        if ($orders) {
+            $ids = array_column($orders, 'id');
+            $marks = implode(',', array_fill(0, count($ids), '?'));
 
-            $itemStmt = $this->db->prepare("
-                SELECT
-                    oi.*,
-                    li.image_path
+            $stmt = $this->db->prepare("
+                SELECT oi.*, li.image_path
                 FROM cod_order_items oi
                 LEFT JOIN (
                     SELECT listing_id, MIN(sort_order) AS first_order
                     FROM listing_images
                     GROUP BY listing_id
-                ) first_image ON first_image.listing_id = oi.listing_id
+                ) fi ON fi.listing_id = oi.listing_id
                 LEFT JOIN listing_images li
-                    ON li.listing_id = first_image.listing_id
-                    AND li.sort_order = first_image.first_order
-                WHERE oi.order_id IN ($placeholders)
+                    ON li.listing_id = fi.listing_id
+                    AND li.sort_order = fi.first_order
+                WHERE oi.order_id IN ($marks)
                 ORDER BY oi.id ASC
             ");
 
-            $itemStmt->execute($orderIds);
-            $items = $itemStmt->fetchAll(PDO::FETCH_ASSOC);
+            $stmt->execute($ids);
 
             $itemsByOrder = [];
 
-            foreach ($items as $item) {
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $item) {
                 $itemsByOrder[$item['order_id']][] = $item;
+            }
+
+            $proofStmt = $this->db->prepare("
+                SELECT *
+                FROM cod_order_proofs
+                WHERE order_id IN ($marks)
+                ORDER BY created_at ASC
+            ");
+
+            $proofStmt->execute($ids);
+
+            $proofsByOrder = [];
+
+            foreach ($proofStmt->fetchAll(PDO::FETCH_ASSOC) as $proof) {
+                $proofsByOrder[$proof['order_id']][] = $proof;
             }
 
             foreach ($orders as &$order) {
                 $order['items'] = $itemsByOrder[$order['id']] ?? [];
+                $order['proofs'] = $proofsByOrder[$order['id']] ?? [];
             }
 
             unset($order);
@@ -87,10 +102,10 @@ class SellerOrderController
         verify_csrf();
 
         $sellerId = $this->requireLogin();
-
         $action = $_POST['action'] ?? '';
 
         if (!in_array($action, ['accept', 'reject'], true)) {
+            $_SESSION['flash_error'] = 'Tindakan tidak sah.';
             header('Location: /unihub-php/seller-orders');
             exit;
         }
@@ -98,83 +113,68 @@ class SellerOrderController
         try {
             $this->db->beginTransaction();
 
-            // Lock pesanan supaya tidak diproses dua kali.
-            $orderStmt = $this->db->prepare("
+            $stmt = $this->db->prepare("
                 SELECT id, status
                 FROM cod_orders
-                WHERE id = ?
-                  AND seller_id = ?
+                WHERE id = ? AND seller_id = ?
                 FOR UPDATE
             ");
 
-            $orderStmt->execute([$orderId, $sellerId]);
-            $order = $orderStmt->fetch(PDO::FETCH_ASSOC);
+            $stmt->execute([$orderId, $sellerId]);
+            $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$order || $order['status'] !== 'pending') {
-                throw new RuntimeException('Pesanan tidak tersedia atau telah diproses.');
+                throw new RuntimeException('Pesanan telah diproses.');
             }
 
-            $newStatus = $action === 'accept'
-                ? 'accepted'
-                : 'rejected';
+            $newStatus = $action === 'accept' ? 'accepted' : 'rejected';
 
-            // Reject: lepaskan stok yang telah di-reserve.
             if ($action === 'reject') {
                 $itemsStmt = $this->db->prepare("
                     SELECT listing_id, quantity
                     FROM cod_order_items
                     WHERE order_id = ?
-                      AND listing_id IS NOT NULL
+                    AND listing_id IS NOT NULL
                     FOR UPDATE
                 ");
 
                 $itemsStmt->execute([$orderId]);
-                $items = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
 
                 $releaseStmt = $this->db->prepare("
                     UPDATE listings
                     SET reserved_quantity = reserved_quantity - ?
                     WHERE id = ?
-                      AND reserved_quantity >= ?
+                    AND reserved_quantity >= ?
                 ");
 
-                foreach ($items as $item) {
-                    $quantity = (int) $item['quantity'];
+                foreach ($itemsStmt->fetchAll(PDO::FETCH_ASSOC) as $item) {
+                    $qty = (int) $item['quantity'];
 
                     $releaseStmt->execute([
-                        $quantity,
+                        $qty,
                         $item['listing_id'],
-                        $quantity
+                        $qty
                     ]);
 
                     if ($releaseStmt->rowCount() !== 1) {
-                        throw new RuntimeException(
-                            'Gagal melepaskan stok untuk salah satu produk.'
-                        );
+                        throw new RuntimeException('Gagal melepaskan stok.');
                     }
                 }
             }
 
-            // Update status pesanan.
-            $updateStmt = $this->db->prepare("
+            $update = $this->db->prepare("
                 UPDATE cod_orders
                 SET
                     status = ?,
                     seller_responded_at = NOW(),
-                    accepted_at = CASE
-                        WHEN ? = 'accepted' THEN NOW()
-                        ELSE accepted_at
-                    END,
-                    rejected_at = CASE
-                        WHEN ? = 'rejected' THEN NOW()
-                        ELSE rejected_at
-                    END
-                WHERE id = ?
-                  AND seller_id = ?
-                  AND status = 'pending'
+                    accepted_at = CASE WHEN ? = 'accepted' THEN NOW()
+                        ELSE accepted_at END,
+                    rejected_at = CASE WHEN ? = 'rejected' THEN NOW()
+                        ELSE rejected_at END
+                WHERE id = ? AND seller_id = ? AND status = 'pending'
             ");
 
-            $updateStmt->execute([
+            $update->execute([
                 $newStatus,
                 $newStatus,
                 $newStatus,
@@ -182,44 +182,207 @@ class SellerOrderController
                 $sellerId
             ]);
 
-            if ($updateStmt->rowCount() !== 1) {
-                throw new RuntimeException('Status pesanan gagal dikemaskini.');
+            if ($update->rowCount() !== 1) {
+                throw new RuntimeException('Gagal mengemaskini pesanan.');
             }
 
-            // Rekod sejarah status.
-            $logStmt = $this->db->prepare("
-                INSERT INTO cod_order_status_logs (
-                    order_id,
-                    actor_id,
-                    old_status,
-                    new_status,
-                    note
-                )
+            $log = $this->db->prepare("
+                INSERT INTO cod_order_status_logs
+                    (order_id, actor_id, old_status, new_status, note)
                 VALUES (?, ?, 'pending', ?, ?)
             ");
 
-            $note = $action === 'accept'
-                ? 'Seller accepted the COD order.'
-                : 'Seller rejected the COD order. Reserved stock released.';
-
-            $logStmt->execute([
+            $log->execute([
                 $orderId,
                 $sellerId,
                 $newStatus,
-                $note
+                $action === 'accept'
+                    ? 'Seller accepted the COD order.'
+                    : 'Seller rejected the COD order. Reserved stock released.'
             ]);
 
             $this->db->commit();
+
+            $_SESSION['flash_success'] = $action === 'accept'
+                ? 'Pesanan berjaya diterima.'
+                : 'Pesanan telah ditolak.';
 
         } catch (Throwable $e) {
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
 
-            error_log('Seller COD response error: ' . $e->getMessage());
+            error_log('Seller COD response: ' . $e->getMessage());
+            $_SESSION['flash_error'] = $e->getMessage();
         }
 
         header('Location: /unihub-php/seller-orders');
         exit;
     }
+
+    public function handover(string $orderId): void
+    {
+        verify_csrf();
+
+        $sellerId = $this->requireLogin();
+
+        $stmt = $this->db->prepare("
+            SELECT id
+            FROM cod_orders
+            WHERE id = ?
+            AND seller_id = ?
+            AND status = 'accepted'
+            LIMIT 1
+        ");
+
+        $stmt->execute([$orderId, $sellerId]);
+
+        if (!$stmt->fetch()) {
+            $_SESSION['flash_error'] = 'Pesanan tidak boleh diserahkan sekarang.';
+            header('Location: /unihub-php/seller-orders');
+            exit;
+        }
+
+        $upload = $this->validateProofUpload();
+
+        if (!$upload['valid']) {
+            $_SESSION['flash_error'] = $upload['message'];
+            header('Location: /unihub-php/seller-orders');
+            exit;
+        }
+
+        $directory = BASE_PATH . '/public/assets/uploads/orders';
+
+        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+            $_SESSION['flash_error'] = 'Folder bukti pesanan tidak tersedia.';
+            header('Location: /unihub-php/seller-orders');
+            exit;
+        }
+
+        $filename = bin2hex(random_bytes(16)) . '.' . $upload['extension'];
+        $destination = $directory . '/' . $filename;
+        $relativePath = 'assets/uploads/orders/' . $filename;
+
+        try {
+            $this->db->beginTransaction();
+
+            $lock = $this->db->prepare("
+                SELECT id, status
+                FROM cod_orders
+                WHERE id = ? AND seller_id = ?
+                FOR UPDATE
+            ");
+
+            $lock->execute([$orderId, $sellerId]);
+            $order = $lock->fetch(PDO::FETCH_ASSOC);
+
+            if (!$order || $order['status'] !== 'accepted') {
+                throw new RuntimeException('Status pesanan telah berubah.');
+            }
+
+            if (!move_uploaded_file($upload['tmp_name'], $destination)) {
+                throw new RuntimeException('Gagal menyimpan gambar bukti.');
+            }
+
+            $proof = $this->db->prepare("
+                INSERT INTO cod_order_proofs
+                    (order_id, uploaded_by, proof_type, image_path, description)
+                VALUES (?, ?, 'seller_handover', ?, ?)
+            ");
+
+            $proof->execute([
+                $orderId,
+                $sellerId,
+                $relativePath,
+                trim((string) ($_POST['description'] ?? ''))
+            ]);
+
+            $update = $this->db->prepare("
+                UPDATE cod_orders
+                SET status = 'needs_review'
+                WHERE id = ? AND seller_id = ? AND status = 'accepted'
+            ");
+
+            $update->execute([$orderId, $sellerId]);
+
+            if ($update->rowCount() !== 1) {
+                throw new RuntimeException('Gagal mengemaskini status pesanan.');
+            }
+
+            $log = $this->db->prepare("
+                INSERT INTO cod_order_status_logs
+                    (order_id, actor_id, old_status, new_status, note)
+                VALUES (?, ?, 'accepted', 'needs_review', ?)
+            ");
+
+            $log->execute([
+                $orderId,
+                $sellerId,
+                'Seller uploaded handover proof. Awaiting buyer confirmation.'
+            ]);
+
+            $this->db->commit();
+
+            $_SESSION['flash_success'] = 'Bukti serahan berjaya dihantar. Menunggu pengesahan buyer.';
+
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            if (is_file($destination)) {
+                unlink($destination);
+            }
+
+            error_log('COD handover error: ' . $e->getMessage());
+            $_SESSION['flash_error'] = 'Bukti serahan tidak berjaya dihantar.';
+        }
+
+        header('Location: /unihub-php/seller-orders');
+        exit;
+    }
+
+    private function validateProofUpload(): array
+    {
+        $file = $_FILES['proof_image'] ?? null;
+
+        if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            return [
+                'valid' => false,
+                'message' => 'Sila pilih gambar bukti serahan.'
+            ];
+        }
+
+        if (
+            !is_uploaded_file($file['tmp_name']) ||
+            (int) $file['size'] > self::MAX_PROOF_SIZE
+        ) {
+            return [
+                'valid' => false,
+                'message' => 'Gambar mestilah tidak melebihi 5MB.'
+            ];
+        }
+
+        $types = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp'
+        ];
+
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+
+        if (!isset($types[$mime])) {
+            return [
+                'valid' => false,
+                'message' => 'Format gambar hanya JPG, PNG atau WEBP.'
+            ];
+        }
+
+        return [
+            'valid' => true,
+            'tmp_name' => $file['tmp_name'],
+            'extension' => $types[$mime]
+        ];
+    }
 }
+?>

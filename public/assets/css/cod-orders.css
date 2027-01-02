@@ -1,0 +1,106 @@
+
+.buyer-order-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+.buyer-order-actions form {
+    margin: 0;
+}
+
+.cod-proof-history {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #e5e9f0;
+    border-radius: 14px;
+    background: #f9fbff;
+}
+
+.cod-proof-history h3,
+.buyer-order-confirm h3 {
+    margin: 0 0 6px;
+    color: #1e2125;
+    font-size: 16px;
+}
+
+.cod-proof-history > p,
+.buyer-order-confirm p {
+    margin: 0 0 14px;
+    color: #68717d;
+    line-height: 1.6;
+}
+
+.cod-proof-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cod-proof-images a {
+    display: block;
+}
+
+.cod-proof-images img {
+    display: block;
+    width: 180px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #e5e9f0;
+}
+
+.cod-proof-images p {
+    flex-basis: 100%;
+    color: #68717d;
+    font-size: 13px;
+}
+
+.buyer-order-confirm {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #d8e8fb;
+    border-radius: 14px;
+    background: #f2f8ff;
+}
+
+.buyer-order-confirm-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.buyer-order-confirm-heading > i {
+    flex-shrink: 0;
+    color: #006be6;
+}
+
+.buyer-order-confirm form {
+    margin: 0;
+}
+
+.buyer-order-confirm button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+@media (max-width: 600px) {
+    .cod-proof-history,
+    .buyer-order-confirm {
+        padding: 15px;
+    }
+
+    .cod-proof-images img {
+        width: 100%;
+        height: auto;
+        max-height: 220px;
+    }
+
+    .buyer-order-actions button,
+    .buyer-order-confirm button {
+        width: 100%;
+    }
+}
