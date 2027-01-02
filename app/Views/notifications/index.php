@@ -1,3 +1,4 @@
+
 <?php
 
 $base = '/unihub-php';
@@ -11,6 +12,7 @@ $e = static function ($value): string {
 };
 
 $notificationIcons = [
+    // General order notifications
     'order' => 'shopping-bag',
     'order_created' => 'shopping-bag',
     'order_accepted' => 'check-circle',
@@ -18,6 +20,15 @@ $notificationIcons = [
     'order_cancelled' => 'x-circle',
     'order_handover' => 'package-check',
     'order_completed' => 'check-check',
+
+    // COD notifications
+    'new_cod_order' => 'shopping-bag',
+    'cod_order_accepted' => 'check-circle',
+    'cod_order_rejected' => 'x-circle',
+    'cod_handover_submitted' => 'package-check',
+    'cod_order_completed' => 'check-check',
+
+    // Other notifications
     'review' => 'star',
     'message' => 'message-circle',
     'system' => 'bell',
